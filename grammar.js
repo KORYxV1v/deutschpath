@@ -1,0 +1,140 @@
+/* Grammar explanations in Egyptian Arabic: why the German works that way, and how it differs from Arabic.
+   Each family carries 4 examples as [German, Arabic, the word the drills hide]. */
+(function () {
+  const F = (k, t, why, ar, ex) => ({ k, t, why, ar, ex });
+  const G = [
+    F(/sein|\bbin\b|\bbist\b|\bsind\b/, "فعل sein (يكون)",
+      "الألماني مالوش فعل في المضارع زي العربي: «أنا طالب» مش فيها فعل. عشان كده لازم تحط sein: Ich bin Student. الفعل ده بيتصرف لوحده ومش زي أي فعل تاني، فاحفظه من الأول: ich bin، du bist، er/sie ist، wir sind، ihr seid، sie/Sie sind.",
+      "في العربي بنقول «أنا تعبان» من غير فعل. في الألماني لازم: Ich bin müde. لو نسيت bin الجملة تبقى ناقصة.",
+      [["Ich bin Student.", "أنا طالب.", "bin"], ["Du bist müde.", "إنت تعبان.", "bist"], ["Er ist Lehrer.", "هو مدرس.", "ist"], ["Wir sind zu Hause.", "إحنا في البيت.", "sind"]]),
+    F(/haben|\bhast\b|\bhat\b/, "فعل haben (يملك)",
+      "haben هو «عند/مع» بتاعنا. العربي بيقول «عندي عربية»، الألماني بيقول Ich habe ein Auto، يعني حرفيًا «أنا أملك عربية». ده كمان الفعل اللي بتستخدمه في الماضي (Perfekt) مع أفعال كتير، فمهم جدًا.",
+      "«عندي وقت» = Ich habe Zeit. متقولش «bei mir ist Zeit».",
+      [["Ich habe einen Bruder.", "عندي أخ.", "habe"], ["Hast du Zeit?", "عندك وقت؟", "Hast"], ["Sie hat Hunger.", "هي جعانة.", "hat"], ["Wir haben keine Zeit.", "معندناش وقت.", "haben"]]),
+    F(/Vokalwechsel|بيتغير الحرف|du .*er|فعل مضارع/, "تصريف الفعل في المضارع",
+      "الفعل الألماني بيتصرف حسب الفاعل: ich lerne، du lernst، er lernt. فيه أفعال قليلة بتغير الحرف اللي في النص مع du و er بس (a→ä، e→i، au→äu): du fährst، er schläft. القاعدة دي مش موجودة في العربي، فخد بالك منها.",
+      "في العربي «أنا بتعلم، إنت بتتعلم» بنغير حرف قبل الفعل. في الألماني بنغير آخر الفعل، وأحيانًا الحرف اللي في النص.",
+      [["Ich wohne in Kairo.", "أنا ساكن في القاهرة.", "wohne"], ["Du lernst Deutsch.", "إنت بتتعلم ألماني.", "lernst"], ["Er arbeitet viel.", "هو بيشتغل كتير.", "arbeitet"], ["Du fährst nach Berlin.", "إنت رايح برلين.", "fährst"]]),
+    F(/Modal|kann|muss|will|darf|soll/, "الأفعال المساعدة (Modalverben)",
+      "können (يقدر)، müssen (لازم)، wollen (عايز)، dürfen (مسموح له)، sollen (المفروض). الفعل المساعد بياخد تصريف الفاعل، والفعل التاني بيروح آخر الجملة في صيغة المصدر: Ich muss heute arbeiten.",
+      "في العربي بنقول «لازم أشتغل» والفعلين جنب بعض. في الألماني الفعل التاني بيتبعت لآخر الجملة.",
+      [["Ich kann gut kochen.", "أنا بعرف أطبخ كويس.", "kann"], ["Du musst jetzt gehen.", "لازم تمشي دلوقتي.", "musst"], ["Wir wollen Deutsch lernen.", "إحنا عايزين نتعلم ألماني.", "wollen"], ["Sie darf nicht rauchen.", "ممنوع تدخن.", "darf"]]),
+    F(/trennbar|daher|aufstehen|anrufen|einladen|anfangen/, "الأفعال المنفصلة (trennbare Verben)",
+      "أفعال زي aufstehen و anrufen و einkaufen: البادئة (auf, an, ein) بتفصل وتروح آخر الجملة في المضارع. Ich stehe um sechs auf. لو السؤال بـ W، البادئة برضه في الآخر: Wann stehst du auf?",
+      "العربي بيقول «بصحى الساعة ستة» والفعل كلمة واحدة. الألماني بيقسمه نُصين ويرمي النص التاني آخر الجملة.",
+      [["Ich stehe um sechs auf.", "بصحى الساعة ستة.", "auf"], ["Wann fängt der Kurs an?", "الكورس بيبدأ إمتى؟", "an"], ["Er ruft mich heute an.", "هو هيكلمني النهارده.", "an"], ["Kauf bitte Brot ein!", "اشتري عيش من فضلك!", "ein"]]),
+    F(/Wortstellung|الفعل تاني|الفعل في المكان التاني|ترتيب/, "مكان الفعل في الجملة",
+      "القاعدة الذهبية: الفعل المتصرف دايمًا تاني حاجة في الجملة الخبرية. لو بدأت بزمن أو مكان (Heute, Am Montag)، الفاعل بييجي بعد الفعل: Heute gehe ich ins Kino.",
+      "في العربي الترتيب حر: «النهارده أنا رايح السينما». في الألماني لو الزمن جه الأول، الفاعل لازم ييجي بعد الفعل.",
+      [["Heute gehe ich ins Kino.", "النهارده أنا رايح السينما.", "gehe"], ["Am Montag arbeitet er.", "الاثنين هو بيشتغل.", "arbeitet"], ["Ich lerne heute Deutsch.", "أنا بتعلم ألماني النهارده.", "lerne"], ["Nach dem Essen trinke ich Tee.", "بعد الأكل بشرب شاي.", "trinke"]]),
+    F(/Frage|سؤال|W-Frage|Ja/, "السؤال",
+      "سؤال بنعم/لأ: الفعل ييجي الأول: Wohnst du in Kairo? سؤال بـ W (wo, wann, was, wer, wie): كلمة السؤال الأول، وبعدها الفعل، وبعدها الفاعل: Wo wohnst du?",
+      "في العربي بنسأل بنبرة الصوت من غير ما نغير الترتيب. في الألماني لازم نقلب الترتيب.",
+      [["Wohnst du in Kairo?", "إنت ساكن في القاهرة؟", "Wohnst"], ["Wo wohnst du?", "إنت ساكن فين؟", "wohnst"], ["Wann kommst du?", "هتيجي إمتى؟", "kommst"], ["Was machst du heute?", "بتعمل إيه النهارده؟", "machst"]]),
+    F(/nicht|kein|نفي/, "النفي: nicht و kein",
+      "kein لنفي الأسماء اللي معاها ein أو من غير أداة: Ich habe kein Auto. nicht لنفي كل حاجة تانية (فعل، صفة، اسم معرّف): Das ist nicht mein Buch. nicht بتيجي في آخر الجملة غالبًا.",
+      "العربي بيقول «مش» في كل الحالات. الألماني بيفرق بين نفي الاسم (kein) ونفي أي حاجة تانية (nicht).",
+      [["Ich habe kein Auto.", "معنديش عربية.", "kein"], ["Das ist nicht mein Buch.", "ده مش كتابي.", "nicht"], ["Ich arbeite heute nicht.", "أنا مش بشتغل النهارده.", "nicht"], ["Sie trinkt keinen Kaffee.", "هي مش بتشرب قهوة.", "keinen"]]),
+    F(/Akkusativ|النصب/, "حالة النصب (Akkusativ)",
+      "المفعول به بياخد Akkusativ: المذكر بيتغير (der→den، ein→einen، mein→meinen)، والمؤنث والمحايد زي ما هما. Ich kaufe einen Apfel. Ich sehe den Mann.",
+      "العربي بيميز المفعول بحركة آخر الكلمة أو بالترتيب. الألماني بيغير الأداة اللي قبل الاسم.",
+      [["Ich sehe den Mann.", "أنا شايف الراجل.", "den"], ["Ich kaufe einen Apfel.", "بشتري تفاحة.", "einen"], ["Wir haben eine Wohnung.", "عندنا شقة.", "eine"], ["Ich brauche das Buch.", "محتاج الكتاب.", "das"]]),
+    F(/Dativ|الجر/, "حالة الجر (Dativ)",
+      "Dativ مع أفعال زي helfen, danken, gefallen، ومع حروف جر زي mit, nach, bei, von, zu, aus, seit. المذكر والمحايد بيتغيروا لـ dem، والمؤنث لـ der.",
+      "العربي بيقول «ساعدت الراجل» من غير تغيير. الألماني بيغير الأداة لـ dem.",
+      [["Ich helfe dem Mann.", "بساعد الراجل.", "dem"], ["Ich fahre mit der Bahn.", "براكب القطر.", "der"], ["Sie dankt der Frau.", "هي بتشكر الست.", "der"], ["Ich gebe dem Kind ein Buch.", "بدي الطفل كتاب.", "dem"]]),
+    F(/Possessiv|mein|dein|sein|unser/, "ضمائر الملكية",
+      "mein (بتاعي)، dein (بتاعك)، sein (بتاعه)، ihr (بتاعها)، unser (بتاعنا). بتاخد نفس نهاية الأداة: mein Vater، meine Mutter، meinen Bruder (في النصب).",
+      "العربي بيضيف ياء أو كاف: «أبويا، أبوك». الألماني كلمة مستقلة قبل الاسم وبتتصرف معاه.",
+      [["Das ist mein Vater.", "ده أبويا.", "mein"], ["Wo ist deine Tasche?", "فين شنطتك؟", "deine"], ["Sein Bruder ist Arzt.", "أخوه دكتور.", "Sein"], ["Unsere Wohnung ist klein.", "شقتنا صغيرة.", "Unsere"]]),
+    F(/Artikel|der|die|das/, "أدوات التعريف",
+      "كل اسم ألماني ليه جنس: مذكر der، مؤنث die، محايد das. الأداة بتتحدد مع الاسم نفسه ومش مع المعنى، فاحفظ الاسم بأداته من الأول. النكرة: ein للمذكر والمحايد، eine للمؤنث.",
+      "العربي مفيش فيه جنس للأدوات؛ «الكتاب» و«الطاولة» زي بعض. الألماني لازم تعرف الجنس وإلا الأداة تبقى غلط.",
+      [["Der Tisch ist neu.", "الترابيزة جديدة.", "Der"], ["Die Lampe ist kaputt.", "اللمبة باظت.", "Die"], ["Das Fenster ist offen.", "الشباك مفتوح.", "Das"], ["Ein Tisch steht hier.", "فيه ترابيزة هنا.", "Ein"]]),
+    F(/Plural|الجمع/, "الجمع",
+      "الجمع مالوش قاعدة واحدة: die Häuser، die Kinder، die Frauen، die Bücher. بس الأداة في الجمع دايمًا die، وفي الداتيف بتنتهي بـ n. احفظ جمع كل اسم معاه.",
+      "العربي بيجمع بتغيير شكل الكلمة. الألماني كمان، بس الأداة بتتحول دايمًا لـ die.",
+      [["Die Häuser sind alt.", "البيوت قديمة.", "Häuser"], ["Zwei Kinder spielen.", "طفلين بيلعبوا.", "Kinder"], ["Die Frauen arbeiten hier.", "الستات بيشتغلوا هنا.", "Frauen"], ["Ich habe drei Bücher.", "عندي تلات كتب.", "Bücher"]]),
+    F(/Perfekt|الماضي/, "الماضي (Perfekt)",
+      "الماضي في الكلام اليومي: haben أو sein + التصريف التالت (Partizip) في آخر الجملة. الأفعال اللي بتحرك من مكان أو بتغير حالة بتاخد sein: Ich bin gefahren. الباقي بياخد haben.",
+      "العربي بيحط الفعل في الماضي بكلمة واحدة. الألماني بيقسمه لفعل مساعد + تصريف في آخر الجملة.",
+      [["Ich habe einen Kaffee getrunken.", "شربت قهوة.", "getrunken"], ["Wir sind nach Berlin gefahren.", "سافرنا برلين.", "gefahren"], ["Hast du schon gegessen?", "أكلت خلاص؟", "gegessen"], ["Sie hat den ganzen Tag gearbeitet.", "هي اشتغلت اليوم كله.", "gearbeitet"]]),
+    F(/Präteritum/, "الماضي البسيط (Präteritum)",
+      "في الحكايات والكتب بنستخدم صيغة تانية للماضي: ich war، er hatte، es gab. في الكلام العادي بنستخدم Perfekt، بس sein و haben و Modalverben بنستعملهم في الماضي البسيط حتى في الكلام.",
+      "العربي عنده ماضي واحد. الألماني عنده اتنين: واحد للكلام وواحد للكتابة.",
+      [["Ich war gestern krank.", "كنت عيان امبارح.", "war"], ["Er hatte keine Zeit.", "مكنش عنده وقت.", "hatte"], ["Wir waren in Kairo.", "كنا في القاهرة.", "waren"], ["Ich musste früh aufstehen.", "كان لازم أصحى بدري.", "musste"]]),
+    F(/Imperativ|الأمر/, "صيغة الأمر",
+      "الأمر للمخاطب: الفعل من غير du ومن غير st: Komm her! مع ihr: Kommt her! مع حضرتك (Sie): Kommen Sie bitte! الأفعال المنفصلة بترجع البادئة في الأول: Mach die Tür zu!",
+      "العربي بيقول «تعالى» أو «اقفل». الألماني بيشيل الضمير وبيغير شكل الفعل.",
+      [["Komm bitte her!", "تعالى هنا من فضلك!", "Komm"], ["Mach die Tür zu!", "اقفل الباب!", "Mach"], ["Warten Sie bitte!", "استنى من فضلك!", "Warten"], ["Sei ruhig!", "اسكت!", "Sei"]]),
+    F(/Komparativ|Superlativ|المقارنة|مقارنة|desto/, "المقارنة (Komparativ/Superlativ)",
+      "بنضيف er للمقارنة و am ...sten للأعلى: schnell → schneller → am schnellsten. بنقول als للمقارنة: Berlin ist größer als Bonn. فيه صفات شاذة: gut → besser → am besten.",
+      "العربي بيقول «أكبر من». الألماني بيضيف er على الصفة وبيستخدم als.",
+      [["Berlin ist größer als Bonn.", "برلين أكبر من بون.", "größer"], ["Sie ist die beste Lehrerin.", "هي أحسن مدرسة.", "beste"], ["Ich trinke lieber Tee.", "بفضل أشرب شاي.", "lieber"], ["Das ist billiger.", "ده أرخص.", "billiger"]]),
+    F(/Präposition|in die|auf den|Wechsel|durch/, "حروف الجر (المكان)",
+      "حروف زي in, auf, an, unter, über, vor, hinter: لو فيه حركة (wohin؟) بياخدوا Akkusativ، ولو فيه سكون (wo؟) بياخدوا Dativ. Ich gehe in die Küche / Ich bin in der Küche.",
+      "العربي بيفرق بـ «في» و«إلى». الألماني بيفرق بتغيير الأداة نفسها.",
+      [["Ich gehe in die Küche.", "أنا رايح المطبخ.", "in"], ["Ich bin in der Küche.", "أنا في المطبخ.", "der"], ["Das Buch liegt auf dem Tisch.", "الكتاب على الترابيزة.", "dem"], ["Ich lege das Buch auf den Tisch.", "بحط الكتاب على الترابيزة.", "den"]]),
+    F(/weil|dass|wenn|obwohl|damit|bevor|Nebensatz|nebensatz/, "الجملة الثانوية (Nebensatz)",
+      "بعد weil, dass, wenn, obwohl, als: الفعل المتصرف بيروح آخر الجملة. Ich lerne Deutsch, weil ich in Deutschland arbeiten will.",
+      "في العربي «بتعلم ألماني عشان عايز أشتغل في ألمانيا» والترتيب طبيعي. في الألماني الفعل بيتقفل آخر الجملة.",
+      [["Ich lerne Deutsch, weil ich in Deutschland arbeiten will.", "بتعلم ألماني عشان عايز أشتغل في ألمانيا.", "will"], ["Ich glaube, dass er krank ist.", "أعتقد إنه عيان.", "ist"], ["Wenn ich Zeit habe, komme ich.", "لو عندي وقت هاجي.", "habe"], ["Sie sagt, dass sie morgen kommt.", "بتقول إنها هتيجي بكرة.", "kommt"]]),
+    F(/Relativ/, "الجملة الوصفية (Relativsatz)",
+      "بنوصف اسم بجملة تبدأ بـ der/die/das، والأداة بتاخد الحالة اللي المفروض تاخدها في الجملة الوصفية. Der Mann, der hier arbeitet, ist mein Onkel.",
+      "العربي بيقول «الراجل اللي بيشتغل هنا». الألماني بيستخدم der/die/das بدل «اللي»، والفعل بيروح آخر الجملة.",
+      [["Der Mann, der hier arbeitet, ist mein Onkel.", "الراجل اللي بيشتغل هنا عمي.", "der"], ["Das Buch, das ich lese, ist gut.", "الكتاب اللي بقراه كويس.", "das"], ["Die Frau, die dort steht, ist meine Mutter.", "الست اللي واقفة هناك أمي.", "die"], ["Der Kurs, den ich mache, ist schwer.", "الكورس اللي بعمله صعب.", "den"]]),
+    F(/Passiv|المجهول/, "المبني للمجهول (Passiv)",
+      "werden + التصريف التالت: Das Zimmer wird gereinigt. يعني «الأوضة بتتنضف» من غير ما نقول مين. لو فيه فاعل بنضيفه بـ von.",
+      "العربي بيقول «اتنضفت» أو «بتتنضف». الألماني بيستخدم werden + تصريف في الآخر.",
+      [["Das Zimmer wird jeden Tag gereinigt.", "الأوضة بتتنضف كل يوم.", "wird"], ["Die Patienten werden gut versorgt.", "المرضى بيتعالجوا كويس.", "werden"], ["Das Formular muss ausgefüllt werden.", "الاستمارة لازم تتملا.", "werden"], ["Hier wird viel gearbeitet.", "هنا بيشتغلوا كتير.", "wird"]]),
+    F(/Konjunktiv|würde|hätte|könnte/, "صيغة الاحتمال (Konjunktiv II)",
+      "للأدب والاحتمال: ich würde (كنت هـ)، ich hätte (كان عندي)، ich könnte (كنت أقدر). Könnten Sie mir helfen? أأدب من Können Sie.",
+      "العربي بيقول «لو» و«كنت». الألماني بيغير شكل الفعل نفسه.",
+      [["Ich würde gern kommen.", "كنت نفسي أجي.", "würde"], ["Könnten Sie mir helfen?", "ممكن تساعدني؟", "Könnten"], ["Wenn ich Zeit hätte, würde ich reisen.", "لو كان عندي وقت كنت سافرت.", "hätte"], ["Das wäre super.", "ده هيبقى جامد.", "wäre"]]),
+    F(/Futur|werden/, "المستقبل (Futur)",
+      "werden + المصدر: Ich werde morgen anrufen. في الكلام العادي بنستخدم المضارع + كلمة زمن (Morgen rufe ich an)، بس werden بيدي نية أو توقع.",
+      "العربي بيقول «هكلم» أو «هروح». الألماني بيستخدم werden + الفعل في الآخر.",
+      [["Ich werde morgen anrufen.", "هكلم بكرة.", "werde"], ["Wir werden das schaffen.", "هنعملها.", "werden"], ["Es wird bald regnen.", "هتمطر قريب.", "wird"], ["Du wirst es sehen.", "هتشوفها.", "wirst"]]),
+    F(/Reflexiv|sich/, "الأفعال الانعكاسية (Reflexivverben)",
+      "أفعال زي sich freuen و sich waschen و sich treffen بتحتاج ضمير يرجع للفاعل: ich freue mich، du freust dich، er freut sich. الضمير ده جزء من الفعل.",
+      "العربي بيقول «بفرح» من غير ضمير. الألماني لازم تحط mich/dich/sich.",
+      [["Ich freue mich.", "أنا مبسوط.", "mich"], ["Er wäscht sich.", "هو بيغسل نفسه.", "sich"], ["Wir treffen uns um acht.", "هنتقابل الساعة تمانية.", "uns"], ["Sie interessiert sich für Musik.", "هي مهتمة بالمزيكا.", "sich"]]),
+    F(/Infinitiv|zu \+|um .* zu/, "المصدر مع zu",
+      "بعد تعبيرات زي Ich habe vergessen، Es ist wichtig، Ich versuche بييجي الفعل في صيغة المصدر مع zu في الآخر: Ich versuche, früher zu schlafen. مع الأفعال المنفصلة الـ zu بيدخل في النص: anzurufen.",
+      "العربي بيقول «نسيت أكلمه». الألماني بيقول «نسيت إن أكلمه» وبيحط zu قبل الفعل.",
+      [["Ich habe vergessen, ihn anzurufen.", "نسيت أكلمه.", "anzurufen"], ["Es ist wichtig, viel zu üben.", "مهم تتمرن كتير.", "zu"], ["Ich versuche, früher zu schlafen.", "بحاول أنام بدري.", "zu"], ["Er hat keine Zeit, zu kommen.", "معندوش وقت ييجي.", "zu"]]),
+    F(/Adjektiv|الصفة/, "صفة الاسم (Adjektivdeklination)",
+      "لما الصفة تيجي قبل الاسم، بتاخد نهاية بتعتمد على الأداة والحالة: ein neues Auto، der neue Lehrer، mit dem alten Bus. لو الصفة جت بعد الفعل مبتاخدش نهاية: Das Auto ist neu.",
+      "العربي بيحط الصفة بعد الاسم: «عربية جديدة». الألماني بيحطها قبله وبيغير نهايتها.",
+      [["Ein neues Auto steht hier.", "عربية جديدة واقفة هنا.", "neues"], ["Der neue Lehrer ist nett.", "المدرس الجديد لطيف.", "neue"], ["Ich habe eine kleine Wohnung.", "عندي شقة صغيرة.", "kleine"], ["Ich fahre mit dem alten Bus.", "براكب الأتوبيس القديم.", "alten"]]),
+    F(/Uhr|Uhrzeit|Zahlen|الساعة/, "الساعة والأرقام",
+      "الساعة: Es ist acht Uhr. النص: halb acht يعني سبعة ونص (نص لتمانية). um 14:30 Uhr. von acht bis vier.",
+      "العربي «سبعة ونص»؛ الألماني بيحسب للنص اللي جاي: halb acht = سبعة ونص.",
+      [["Es ist halb acht.", "الساعة سبعة ونص.", "halb"], ["Der Zug fährt um 14:30 Uhr.", "القطر بيقوم ٢:٣٠ الضهر.", "um"], ["Ich arbeite von acht bis vier.", "بشتغل من تمانية لأربعة.", "von"], ["Das kostet zwanzig Euro.", "ده بيتكلف عشرين يورو.", "zwanzig"]]),
+    F(/deshalb|trotzdem|außerdem|sowohl|Konnektor|الروابط/, "روابط الجمل (Konnektoren)",
+      "deshalb (عشان كده)، trotzdem (برغم كده)، außerdem (كمان)، dann (بعدين)، zuerst (الأول). بعدهم الفعل بييجي فورًا: Ich bin müde, deshalb gehe ich schlafen.",
+      "العربي بيربط بـ «فـ» و«بس». الألماني كلمة مستقلة والفعل بعدها على طول.",
+      [["Ich bin müde, deshalb gehe ich schlafen.", "أنا تعبان عشان كده هروح أنام.", "deshalb"], ["Es regnet, trotzdem gehe ich raus.", "بتمطر، برغم كده هخرج.", "trotzdem"], ["Außerdem lerne ich Englisch.", "كمان بتعلم إنجليزي.", "Außerdem"], ["Zuerst frühstücke ich, dann arbeite ich.", "الأول بفطر وبعدين بشتغل.", "dann"]])
+  ];
+
+  function grammarFor(lesson) {
+    const text = (lesson.rule || "") + " " + (lesson.unit.grammar || "") + " " + (lesson.unit.grammarTitle || "");
+    for (const f of G) if (f.k.test(text)) return f;
+    return null;
+  }
+  function drillsFor(lesson, r) {
+    const f = grammarFor(lesson); if (!f) return [];
+    const pick = lesson.id.split("").reduce((a, c) => a + c.charCodeAt(0), 0) % f.ex.length;
+    const ex = f.ex[pick], others = f.ex.filter((_, i) => i !== pick);
+    const gap = ex[2];
+    const sent = ex[0].replace(new RegExp("(^|\\s)" + gap.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "(?=\\s|[.,!?]|$)", "i"), "$1___");
+    const toks = ex[0].replace(/[.!?,:;„“"]/g, "").split(/\s+/).filter(Boolean);
+    const extra = others.flatMap(o => o[0].replace(/[.!?,:;„“"]/g, "").split(/\s+/)).filter(t => !toks.includes(t));
+    return [
+      { kind: "choose", instruction: "طبّق القاعدة: كمّل الفراغ", de: sent, options: [gap, ...others.slice(0, 2).map(o => o[2])], answer: gap, rule: f.t },
+      { kind: "build", instruction: "رتب الكلمات عشان تعمل الجملة", promptAr: ex[1], words: [toks, ...extra.slice(0, 2)], answerWords: toks },
+      { kind: "choose", instruction: "اختار الترجمة الصح", promptAr: ex[1], options: [ex[0], ...others.slice(0, 3).map(o => o[0])], answer: ex[0], rule: f.t }
+    ];
+  }
+  window.GRAM = { list: G, grammarFor, drillsFor };
+})();
