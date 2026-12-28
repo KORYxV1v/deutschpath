@@ -2982,6 +2982,7 @@ window.DP_ORIG={"leben": [{"title": "المطار والجوازات", "titleDe"
       <div class="card"><b>الإنجازات</b><div class="badges">${badges.map(([t, ok]) => `<span class="${ok ? "ok" : ""}">${ok ? "🏅" : "🔒"} ${t}</span>`).join("")}</div></div>
       <div class="card"><b>نسخة احتياطية</b><p class="dim">تقدمك محفوظ على الجهاز ده بس. صدّره لو هتغير موبايلك أو هتمسح بيانات المتصفح.</p>
       <button type="button" class="btn ghost" data-act="export">تصدير التقدم</button><label class="btn ghost filebtn">استيراد تقدم<input type="file" id="import" accept=".json,application/json"></label>
+      <div id="inst2" hidden></div>
       <button type="button" class="link danger" data-act="reset">تصفير كل التقدم</button></div>
       ${storageOK ? "" : `<p class="fb no">المتصفح مانع الحفظ (وضع خاص؟). التقدم هيضيع لما تقفل.</p>`}`, "profile");
   };
@@ -3264,6 +3265,13 @@ window.DP_ORIG={"leben": [{"title": "المطار والجوازات", "titleDe"
   addEventListener("appinstalled", () => { deferred = null; paint(); });
   function paint() {
     const box = document.getElementById("inst"); if (!box) return;
+    const box2 = document.getElementById("inst2");
+    if (box2) {
+      box2.hidden = !!standalone;
+      box2.className = "card";
+      box2.innerHTML = `<b>تثبيت التطبيق</b>` + (deferred ? `<button type="button" class="btn" data-act="install">تثبيت DeutschPath</button>`
+        : `<p class="dim small">${ios ? "سفاري: زرار المشاركة ⬆️ ثم «إضافة إلى الشاشة الرئيسية»." : "من قايمة المتصفح ⋮ اختار «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية»."}</p>`);
+    }
     if (standalone || !(deferred || ios)) { box.hidden = true; return; }
     box.hidden = false;
     box.className = "card hero";
