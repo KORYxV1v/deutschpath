@@ -238,10 +238,16 @@
   screens.exam = () => shell(`${back("home")}<h2>امتحانات تدريبية بنظام Goethe</h2><p class="dim">قراءة واستماع وقواعد ومفردات بمؤقت 45 دقيقة، وبعدها قسم الكتابة بالمصحح. ده تدريب مش شهادة رسمية، ومش نسخة من امتحان Goethe الحقيقي. المحادثة (Sprechen) مش داخلة.</p>
     ${L.map(l => `<button type="button" class="card tile" data-act="exam" data-v="${l}"><div class="row"><b><span class="tag" style="background:${META[l].color}">${l}</span> امتحان ${META[l].title}</b><span class="dim">24 سؤال</span></div></button>`).join("")}
     ${S.exams.length ? `<div class="card"><b>محاولاتك</b>${S.exams.slice(0, 6).map(e => `<div class="row"><span>${esc(e.level)} · ${esc(e.d)}</span><b dir="ltr">${Number(e.pct) || 0}%</b></div>`).join("")}</div>` : ""}`, "home");
-  screens.placement = () => shell(`${back("home")}<h2>حدد مستواك</h2><p>12 سؤال قواعد، من A1 لحد B2. النتيجة تقدير سريع.</p><button type="button" class="btn" data-act="placement">ابدأ</button>`);
+  screens.placement = () => shell(`${back("home")}<h2>حدد مستواك</h2><p>24 سؤال: كلمات وقواعد، من A1 لحد B2. النتيجة تقدير سريع مش اختبار رسمي.</p><button type="button" class="btn" data-act="placement">ابدأ</button>`);
   function placementItems() {
+    /* 5 questions per level: two on words the level teaches, three on its grammar */
     const r = DP.rng(Date.now() & 0xffffff);
-    return L.flatMap(lv => DP.shuffle(DP.lessons.filter(l => l.level === lv), r).slice(0, 3).map(l => Object.assign({}, DP.exercises(l, 1)[2], { level: lv, rule: null })));
+    const pick = (lv) => DP.shuffle(DP.lessons.filter(l => l.level === lv), r).slice(0, 3);
+    return L.flatMap(lv => pick(lv).flatMap((l, i) => {
+      const ex = DP.exercises(l, 1 + i);
+      return [Object.assign({}, i === 0 ? ex[0] : ex[2], { level: lv, rule: null }),
+              Object.assign({}, i === 1 ? ex[1] : ex[8], { level: lv, rule: null })];
+    }));
   }
 
   /* ---------- corrector + scripted dialogues ---------- */
@@ -410,3 +416,4 @@
   view = { name: S.welcomed ? "home" : "welcome" };
   render();
 })();
+
