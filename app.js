@@ -30,6 +30,7 @@
   }
   let S;
   try { S = sanitize(JSON.parse(localStorage.getItem(KEY))); } catch (e) { S = fresh(); }
+  DP.wordsByDe = {}; for (const l of DP.lessons) for (const w of l.words) DP.wordsByDe[w.de.toLowerCase()] = w;
   let storageOK = true;
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { storageOK = false; } };
   function addXP(n) {
@@ -91,6 +92,7 @@
     const n = nextLesson(), goalXP = S.day.d === today() ? S.day.xp : 0;
     shell(`<h2>أهلًا ${esc(me())} [[ico:hand]]</h2>
     <div id="inst" hidden></div>
+    ${window.SRS && SRS.dueCount() ? `<button type="button" class="card tile" data-go="srs"><div class="row"><b>[[ico:refresh]] كلمات مستحقة للمراجعة</b><span class="tag" style="background:var(--orange)">${SRS.dueCount()}</span></div><p class="dim small">الكلمة بترجع بعد يوم، 3 أيام، أسبوع، 21 يوم.</p></button>` : ""}
     <div class="card"><div class="row"><b>هدف النهارده</b><b dir="ltr">${goalXP}/${S.goal} XP</b></div><div class="bar"><i style="width:${Math.min(100, goalXP / S.goal * 100)}%"></i></div></div>
     <div class="card hero"><p class="dim">${n.level} · ${esc(n.unit.title)}</p><h3>${esc(n.title)}</h3><button type="button" class="btn" data-lesson="${n.id}">${doneCount() ? "كمّل الدرس" : "ابدأ أول درس"}</button></div>
     ${L.map(l => { const ls = DP.lessons.filter(x => x.level === l), d = ls.filter(x => S.done[x.id]).length; return `<button type="button" class="card tile" data-act="level" data-v="${l}"><div class="row"><b><span class="tag" style="background:${META[l].color}">${l}</span> ${META[l].title}</b><span class="dim">${d}/${ls.length}</span></div><div class="bar"><i style="width:${d / ls.length * 100}%;background:${META[l].color}"></i></div></button>`; }).join("")}
@@ -113,6 +115,15 @@
   const star = w => `<button type="button" class="star" data-star="${esc(w.de)}" aria-label="علّم الكلمة">${S.stars[w.de] ? "[[ico:star]]" : "[[ico:starO]]"}</button>`;
   const wordRow = w => `<div class="word">${spk(w.de)}<span class="de" dir="ltr"><b>${esc(w.de)}</b>${w.plural && w.plural !== "-" ? `<small>die ${esc(w.plural)}</small>` : ""}</span>${star(w)}<span class="ar">${esc(w.ar)}</span></div>`;
   const line = ([g, a], i, who = true) => `<div class="line">${spk(g)}<div>${who ? `<small class="dim">${i % 2 ? "ب" : "أ"}</small> ` : ""}${de(g, "block")}<span class="dim">${esc(a)}</span></div></div>`;
+
+  screens.srs = () => {
+    const n = window.SRS ? SRS.dueCount() : 0;
+    shell(`${back("home")}<h2>مراجعة الكلمات</h2>
+      <p class="dim">كل كلمة بتتعلمها بترجع لك بعد يوم، 3 أيام، أسبوع، وبعد 21 يوم. لو غلطت فيها ترجع تبدأ من الأول.</p>
+      ${n ? `<div class="card"><div class="row"><b>مستحق النهارده</b><b>${n}</b></div><button type="button" class="btn" data-act="srsstart">ابدأ ${Math.min(n, 15)} كلمة</button></div>`
+        : `<p class="fb good">مفيش كلمات مستحقة دلوقتي. خلّص درس وارجع بكرة.</p>`}
+      <p class="dim small">المراجعة دي للكلمات. غلطات الجمل والقواعد بتروح تبويب «المراجعة».</p>`, "review");
+  };
 
   screens.lesson = () => {
     const l = view.lesson;
@@ -181,6 +192,7 @@
       S.mistakes[key] = { kind: it.kind === "build" ? "build" : it.kind, instruction: it.instruction, de: it.de, speak: it.speak, promptAr: it.promptAr, passage: it.passage, options: it.options, answer: it.answer, words: it.words, answerWords: it.answerWords, rule: it.rule };
       if (!Q.exam) Q.hearts--;
     }
+    if (window.SRS && !Q.exam) SRS.touch(it.de || (it.kind === "type" ? it.answer : null), ok);
     save();
     if (Q.exam) return next();
     render();
@@ -194,7 +206,7 @@
   function finish(dead) {
     clearInterval(timer);
     const q = Q, pct = Math.round(q.right / (q.exam || q.placement ? q.items.length : Math.max(1, q.answered)) * 100);
-    if (q.lesson && !dead) { const p = S.done[q.lesson.id]; S.done[q.lesson.id] = Math.max(pct, p || 1); }
+    if (q.lesson && !dead) { const p = S.done[q.lesson.id]; S.done[q.lesson.id] = Math.max(pct, p || 1); if (window.SRS) SRS.addLesson(q.lesson); }
     if (!dead) addXP(q.xp + (q.lesson ? 5 : 0));
     if (q.exam) S.exams.unshift({ level: q.exam, pct, d: today() });
     S.exams = S.exams.slice(0, 20); save();
@@ -353,6 +365,7 @@
       case "write": { const l = lessonById(v); wl = { prompt: writingPrompt(l), words: l.words, rule: l.rule }; wtext = ""; wres = null; tab = "write"; return go("tutor"); }
       case "lcorrect": { const l = lessonById(v); wl = { prompt: writingPrompt(l), words: l.words, rule: l.rule }; lid = l.id; wres = DP.correct(wtext || ""); return render(); }
       case "lchat": { lid = v; tab = "chat"; startChat(0); return go("tutor"); }
+      case "srsstart": return startQuiz(SRS.items(15), { srs: true });
       case "examwrite": wl = { prompt: { A1: "اكتب رسالة قصيرة لصاحبك: اعزمه على عيد ميلادك وقوله اليوم والساعة والمكان (حوالي 30 كلمة).", A2: "اكتب إيميل لمديرك: اعتذر عن الغياب عشان عيان واسأل عن جدول الأسبوع الجاي (حوالي 40 كلمة).", B1: "اكتب رأيك: الشغل بالورديات له مميزات ولا عيوب أكتر؟ (حوالي 80 كلمة).", B2: "اكتب مقال رأي: هل ألمانيا لازم تستقطب تمريض من برة؟ (حوالي 150 كلمة)." }[v] }; wtext = ""; wres = null; tab = "write"; return go("tutor");
       case "tab": tab = v; return render();
       case "correct": wtext = document.getElementById("wtext").value; if (!wtext.trim()) return; wres = DP.correct(wtext); addXP(2); return render();
@@ -397,4 +410,3 @@
   view = { name: S.welcomed ? "home" : "welcome" };
   render();
 })();
-
