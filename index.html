@@ -75,6 +75,11 @@ li s.de{color:var(--dim);font-weight:400}li small{display:block}
 .btn.rec{background:var(--red);box-shadow:0 4px 0 #a92b30}.recbox audio,.take audio{width:100%;margin:6px 0}.take{border-bottom:1px solid var(--border);padding:8px 0}
 .check{display:flex;gap:12px;align-items:center;min-height:44px;font-weight:600}.check input{width:24px;height:24px;flex:none;accent-color:var(--bright)}
 .model{background:var(--bg);border-radius:14px;padding:12px;font-weight:500}.pts{text-align:left;padding-left:20px}a.card{text-decoration:none;color:inherit}summary{min-height:44px;display:list-item;padding-top:8px}
+.spk2{display:inline-flex;gap:6px;vertical-align:middle}.spk.slow{background:#fff;color:var(--accent);border:2px solid var(--border);font-size:15px}
+.diff{background:var(--bbg);border-radius:14px;padding:10px 12px;font-weight:600}
+.fb.note{background:var(--obg);border:2px solid #f0c98a;color:var(--text)}.fb.note b{color:var(--orange)}
+body{overflow-x:hidden}
+.word{flex-wrap:wrap}.word .ar:empty{display:none}.word .spk2{flex:none}
 </style>
 </head>
 <body>
@@ -180,7 +185,8 @@ li s.de{color:var(--dim);font-weight:400}li small{display:block}
       { kind: "type", instruction: "اكتب الكلمة بالألماني" + (typed.pos === "n" ? " (ومعاها الأداة)" : ""), promptAr: typed.ar, answer: typed.de },
       build(short[1]), drills[2],
       choose("اسمع الجملة واختار معناها", { speak: L[1][0], ar: true }, L[1][1], sentWrong(L[1][1]), r),
-      reverse(W[7])
+      reverse(W[7]),
+      ...((typeof window !== "undefined" && window.GRAM) ? window.GRAM.drillsFor(lesson, r) : [])
     ];
   };
 
@@ -269,6 +275,8 @@ li s.de{color:var(--dim);font-weight:400}li small{display:block}
   const TIME = /^(heute|morgen|gestern|dann|danach|jetzt|nachmittags|abends|morgens|manchmal|oft|leider|später|zuerst|deshalb|trotzdem|außerdem|daher|zum schluss|am (montag|dienstag|mittwoch|donnerstag|freitag|samstag|sonntag|abend|morgen|nachmittag|wochenende)|im (januar|februar|märz|april|mai|juni|juli|august|september|oktober|november|dezember|sommer|winter|frühling|herbst)|um (eins|zwei|drei|vier|fünf|sechs|sieben|acht|neun|zehn|elf|zwölf|\d+)( uhr)?|nach der arbeit|in deutschland|in ägypten) /i;
   const SUB = ["weil", "dass", "wenn", "obwohl", "ob", "damit", "als", "bevor", "nachdem", "seitdem", "falls", "während", "sodass", "solange", "bis", "indem", "sofern"];
 
+  const MOTION = /^(gegangen|gefahren|gekommen|geflogen|gelaufen|eingeschlafen|aufgestanden|aufgewacht|geblieben|geworden|gewesen|angekommen|umgestiegen|eingestiegen|ausgestiegen)$/i;
+  const DATVERB = /^(helfe|hilfst|hilft|helfen|helft|danke|dankst|dankt|danken|gefallen|gefällt|gehöre|gehört|passe|passt|schmeckt|antworte|antwortet|gratuliere|gratuliert|folge|folgt)$/i;
   const COMMON = [
     [/\bich habe (\d+|\w+zehn|\w+zig) jahre( alt)?\b/i, "في الألماني السن بـ sein مش haben", m => `ich bin ${m[1]} Jahre alt`],
     [/\bich bin (hunger|durst)\b/i, "الجوع والعطش بـ haben", m => `ich habe ${cap(m[1])}`],
@@ -284,7 +292,10 @@ li s.de{color:var(--dim);font-weight:400}li small{display:block}
     [/\bam nacht\b/i, "بالليل = in der Nacht", () => "in der Nacht"],
     [/\bin (der )?morgen\b/i, "الصبح = am Morgen", () => "am Morgen"],
     [/\bich heiße ist\b|\bmein name ist heißt\b/i, "يا Ich heiße يا Mein Name ist، مش الاتنين", () => "ich heiße"],
-    [/\bfür (\d+|zwei|drei|vier|fünf) (jahre|monate) (lerne|wohne|arbeite|studiere)\b/i, "المدة اللي لسه مستمرة بـ seit", m => `seit ${m[1]} ${m[2] === "Jahre" || m[2] === "jahre" ? "Jahren" : "Monaten"} ${m[3]}`]
+    [/\bfür (\d+|zwei|drei|vier|fünf) (jahre|monate) (lerne|wohne|arbeite|studiere)\b/i, "المدة اللي لسه مستمرة بـ seit", m => `seit ${m[1]} ${m[2] === "Jahre" || m[2] === "jahre" ? "Jahren" : "Monaten"} ${m[3]}`],
+    [/\b(habe|hast|hat|haben|habt) (gegangen|gefahren|gekommen|geflogen|gelaufen|eingeschlafen|aufgestanden|aufgewacht|geblieben|geworden|gewesen|angekommen|umgestiegen|eingestiegen|ausgestiegen)\b/i, "أفعال الحركة في الماضي بتاخد sein مش haben", m => `${({habe:"bin",hast:"bist",hat:"ist",haben:"sind",habt:"seid"})[m[1].toLowerCase()]} ${m[2]}`],
+    [/\b(bin|bist|ist|sind|seid) (\d+|eins|zwei|drei|vier|fünf|sechs|sieben|acht|neun|zehn|elf|zwölf|dreizehn|vierzehn|fünfzehn|sechzehn|siebzehn|achtzehn|neunzehn|zwanzig|dreißig|vierzig) jahre\b(?! alt)/i, "السن: bin … Jahre alt", m => `${m[1]} ${m[2]} Jahre alt`],
+    [/\b(helfe|hilfst|hilft|helfen|helft|danke|dankst|dankt|gefallen|gefällt|gehöre|gehört|passe|passt|schmeckt|antworte|antwortet|gratuliere|gratuliert|folge|folgt) der ([A-ZÄÖÜ][a-zäöüß]+)/, "بعد أفعال زي helfen و danken بنقول dem للمذكر", m => { const g = lexicon().nouns.get(m[2]); return g && g.g === "der" ? `${m[1]} dem ${m[2]}` : m[0]; }],
   ];
   const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
 
@@ -459,6 +470,149 @@ li s.de{color:var(--dim);font-weight:400}li small{display:block}
     });
   };
 })(typeof window !== "undefined" ? window : globalThis);
+
+</script>
+<script>
+/* Grammar explanations in Egyptian Arabic: why the German works that way, and how it differs from Arabic.
+   Each family carries 4 examples as [German, Arabic, the word the drills hide]. */
+(function () {
+  const F = (k, t, why, ar, ex) => ({ k, t, why, ar, ex });
+  const G = [
+    F(/sein|\bbin\b|\bbist\b|\bsind\b/, "فعل sein (يكون)",
+      "الألماني مالوش فعل في المضارع زي العربي: «أنا طالب» مش فيها فعل. عشان كده لازم تحط sein: Ich bin Student. الفعل ده بيتصرف لوحده ومش زي أي فعل تاني، فاحفظه من الأول: ich bin، du bist، er/sie ist، wir sind، ihr seid، sie/Sie sind.",
+      "في العربي بنقول «أنا تعبان» من غير فعل. في الألماني لازم: Ich bin müde. لو نسيت bin الجملة تبقى ناقصة.",
+      [["Ich bin Student.", "أنا طالب.", "bin"], ["Du bist müde.", "إنت تعبان.", "bist"], ["Er ist Lehrer.", "هو مدرس.", "ist"], ["Wir sind zu Hause.", "إحنا في البيت.", "sind"]]),
+    F(/haben|\bhast\b|\bhat\b/, "فعل haben (يملك)",
+      "haben هو «عند/مع» بتاعنا. العربي بيقول «عندي عربية»، الألماني بيقول Ich habe ein Auto، يعني حرفيًا «أنا أملك عربية». ده كمان الفعل اللي بتستخدمه في الماضي (Perfekt) مع أفعال كتير، فمهم جدًا.",
+      "«عندي وقت» = Ich habe Zeit. متقولش «bei mir ist Zeit».",
+      [["Ich habe einen Bruder.", "عندي أخ.", "habe"], ["Hast du Zeit?", "عندك وقت؟", "Hast"], ["Sie hat Hunger.", "هي جعانة.", "hat"], ["Wir haben keine Zeit.", "معندناش وقت.", "haben"]]),
+    F(/Vokalwechsel|بيتغير الحرف|du .*er|فعل مضارع/, "تصريف الفعل في المضارع",
+      "الفعل الألماني بيتصرف حسب الفاعل: ich lerne، du lernst، er lernt. فيه أفعال قليلة بتغير الحرف اللي في النص مع du و er بس (a→ä، e→i، au→äu): du fährst، er schläft. القاعدة دي مش موجودة في العربي، فخد بالك منها.",
+      "في العربي «أنا بتعلم، إنت بتتعلم» بنغير حرف قبل الفعل. في الألماني بنغير آخر الفعل، وأحيانًا الحرف اللي في النص.",
+      [["Ich wohne in Kairo.", "أنا ساكن في القاهرة.", "wohne"], ["Du lernst Deutsch.", "إنت بتتعلم ألماني.", "lernst"], ["Er arbeitet viel.", "هو بيشتغل كتير.", "arbeitet"], ["Du fährst nach Berlin.", "إنت رايح برلين.", "fährst"]]),
+    F(/Modal|kann|muss|will|darf|soll/, "الأفعال المساعدة (Modalverben)",
+      "können (يقدر)، müssen (لازم)، wollen (عايز)، dürfen (مسموح له)، sollen (المفروض). الفعل المساعد بياخد تصريف الفاعل، والفعل التاني بيروح آخر الجملة في صيغة المصدر: Ich muss heute arbeiten.",
+      "في العربي بنقول «لازم أشتغل» والفعلين جنب بعض. في الألماني الفعل التاني بيتبعت لآخر الجملة.",
+      [["Ich kann gut kochen.", "أنا بعرف أطبخ كويس.", "kann"], ["Du musst jetzt gehen.", "لازم تمشي دلوقتي.", "musst"], ["Wir wollen Deutsch lernen.", "إحنا عايزين نتعلم ألماني.", "wollen"], ["Sie darf nicht rauchen.", "ممنوع تدخن.", "darf"]]),
+    F(/trennbar|daher|aufstehen|anrufen|einladen|anfangen/, "الأفعال المنفصلة (trennbare Verben)",
+      "أفعال زي aufstehen و anrufen و einkaufen: البادئة (auf, an, ein) بتفصل وتروح آخر الجملة في المضارع. Ich stehe um sechs auf. لو السؤال بـ W، البادئة برضه في الآخر: Wann stehst du auf?",
+      "العربي بيقول «بصحى الساعة ستة» والفعل كلمة واحدة. الألماني بيقسمه نُصين ويرمي النص التاني آخر الجملة.",
+      [["Ich stehe um sechs auf.", "بصحى الساعة ستة.", "auf"], ["Wann fängt der Kurs an?", "الكورس بيبدأ إمتى؟", "an"], ["Er ruft mich heute an.", "هو هيكلمني النهارده.", "an"], ["Kauf bitte Brot ein!", "اشتري عيش من فضلك!", "ein"]]),
+    F(/Wortstellung|الفعل تاني|الفعل في المكان التاني|ترتيب/, "مكان الفعل في الجملة",
+      "القاعدة الذهبية: الفعل المتصرف دايمًا تاني حاجة في الجملة الخبرية. لو بدأت بزمن أو مكان (Heute, Am Montag)، الفاعل بييجي بعد الفعل: Heute gehe ich ins Kino.",
+      "في العربي الترتيب حر: «النهارده أنا رايح السينما». في الألماني لو الزمن جه الأول، الفاعل لازم ييجي بعد الفعل.",
+      [["Heute gehe ich ins Kino.", "النهارده أنا رايح السينما.", "gehe"], ["Am Montag arbeitet er.", "الاثنين هو بيشتغل.", "arbeitet"], ["Ich lerne heute Deutsch.", "أنا بتعلم ألماني النهارده.", "lerne"], ["Nach dem Essen trinke ich Tee.", "بعد الأكل بشرب شاي.", "trinke"]]),
+    F(/Frage|سؤال|W-Frage|Ja/, "السؤال",
+      "سؤال بنعم/لأ: الفعل ييجي الأول: Wohnst du in Kairo? سؤال بـ W (wo, wann, was, wer, wie): كلمة السؤال الأول، وبعدها الفعل، وبعدها الفاعل: Wo wohnst du?",
+      "في العربي بنسأل بنبرة الصوت من غير ما نغير الترتيب. في الألماني لازم نقلب الترتيب.",
+      [["Wohnst du in Kairo?", "إنت ساكن في القاهرة؟", "Wohnst"], ["Wo wohnst du?", "إنت ساكن فين؟", "wohnst"], ["Wann kommst du?", "هتيجي إمتى؟", "kommst"], ["Was machst du heute?", "بتعمل إيه النهارده؟", "machst"]]),
+    F(/nicht|kein|نفي/, "النفي: nicht و kein",
+      "kein لنفي الأسماء اللي معاها ein أو من غير أداة: Ich habe kein Auto. nicht لنفي كل حاجة تانية (فعل، صفة، اسم معرّف): Das ist nicht mein Buch. nicht بتيجي في آخر الجملة غالبًا.",
+      "العربي بيقول «مش» في كل الحالات. الألماني بيفرق بين نفي الاسم (kein) ونفي أي حاجة تانية (nicht).",
+      [["Ich habe kein Auto.", "معنديش عربية.", "kein"], ["Das ist nicht mein Buch.", "ده مش كتابي.", "nicht"], ["Ich arbeite heute nicht.", "أنا مش بشتغل النهارده.", "nicht"], ["Sie trinkt keinen Kaffee.", "هي مش بتشرب قهوة.", "keinen"]]),
+    F(/Akkusativ|النصب/, "حالة النصب (Akkusativ)",
+      "المفعول به بياخد Akkusativ: المذكر بيتغير (der→den، ein→einen، mein→meinen)، والمؤنث والمحايد زي ما هما. Ich kaufe einen Apfel. Ich sehe den Mann.",
+      "العربي بيميز المفعول بحركة آخر الكلمة أو بالترتيب. الألماني بيغير الأداة اللي قبل الاسم.",
+      [["Ich sehe den Mann.", "أنا شايف الراجل.", "den"], ["Ich kaufe einen Apfel.", "بشتري تفاحة.", "einen"], ["Wir haben eine Wohnung.", "عندنا شقة.", "eine"], ["Ich brauche das Buch.", "محتاج الكتاب.", "das"]]),
+    F(/Dativ|الجر/, "حالة الجر (Dativ)",
+      "Dativ مع أفعال زي helfen, danken, gefallen، ومع حروف جر زي mit, nach, bei, von, zu, aus, seit. المذكر والمحايد بيتغيروا لـ dem، والمؤنث لـ der.",
+      "العربي بيقول «ساعدت الراجل» من غير تغيير. الألماني بيغير الأداة لـ dem.",
+      [["Ich helfe dem Mann.", "بساعد الراجل.", "dem"], ["Ich fahre mit der Bahn.", "براكب القطر.", "der"], ["Sie dankt der Frau.", "هي بتشكر الست.", "der"], ["Ich gebe dem Kind ein Buch.", "بدي الطفل كتاب.", "dem"]]),
+    F(/Possessiv|mein|dein|sein|unser/, "ضمائر الملكية",
+      "mein (بتاعي)، dein (بتاعك)، sein (بتاعه)، ihr (بتاعها)، unser (بتاعنا). بتاخد نفس نهاية الأداة: mein Vater، meine Mutter، meinen Bruder (في النصب).",
+      "العربي بيضيف ياء أو كاف: «أبويا، أبوك». الألماني كلمة مستقلة قبل الاسم وبتتصرف معاه.",
+      [["Das ist mein Vater.", "ده أبويا.", "mein"], ["Wo ist deine Tasche?", "فين شنطتك؟", "deine"], ["Sein Bruder ist Arzt.", "أخوه دكتور.", "Sein"], ["Unsere Wohnung ist klein.", "شقتنا صغيرة.", "Unsere"]]),
+    F(/Artikel|der|die|das/, "أدوات التعريف",
+      "كل اسم ألماني ليه جنس: مذكر der، مؤنث die، محايد das. الأداة بتتحدد مع الاسم نفسه ومش مع المعنى، فاحفظ الاسم بأداته من الأول. النكرة: ein للمذكر والمحايد، eine للمؤنث.",
+      "العربي مفيش فيه جنس للأدوات؛ «الكتاب» و«الطاولة» زي بعض. الألماني لازم تعرف الجنس وإلا الأداة تبقى غلط.",
+      [["Der Tisch ist neu.", "الترابيزة جديدة.", "Der"], ["Die Lampe ist kaputt.", "اللمبة باظت.", "Die"], ["Das Fenster ist offen.", "الشباك مفتوح.", "Das"], ["Ein Tisch steht hier.", "فيه ترابيزة هنا.", "Ein"]]),
+    F(/Plural|الجمع/, "الجمع",
+      "الجمع مالوش قاعدة واحدة: die Häuser، die Kinder، die Frauen، die Bücher. بس الأداة في الجمع دايمًا die، وفي الداتيف بتنتهي بـ n. احفظ جمع كل اسم معاه.",
+      "العربي بيجمع بتغيير شكل الكلمة. الألماني كمان، بس الأداة بتتحول دايمًا لـ die.",
+      [["Die Häuser sind alt.", "البيوت قديمة.", "Häuser"], ["Zwei Kinder spielen.", "طفلين بيلعبوا.", "Kinder"], ["Die Frauen arbeiten hier.", "الستات بيشتغلوا هنا.", "Frauen"], ["Ich habe drei Bücher.", "عندي تلات كتب.", "Bücher"]]),
+    F(/Perfekt|الماضي/, "الماضي (Perfekt)",
+      "الماضي في الكلام اليومي: haben أو sein + التصريف التالت (Partizip) في آخر الجملة. الأفعال اللي بتحرك من مكان أو بتغير حالة بتاخد sein: Ich bin gefahren. الباقي بياخد haben.",
+      "العربي بيحط الفعل في الماضي بكلمة واحدة. الألماني بيقسمه لفعل مساعد + تصريف في آخر الجملة.",
+      [["Ich habe einen Kaffee getrunken.", "شربت قهوة.", "getrunken"], ["Wir sind nach Berlin gefahren.", "سافرنا برلين.", "gefahren"], ["Hast du schon gegessen?", "أكلت خلاص؟", "gegessen"], ["Sie hat den ganzen Tag gearbeitet.", "هي اشتغلت اليوم كله.", "gearbeitet"]]),
+    F(/Präteritum/, "الماضي البسيط (Präteritum)",
+      "في الحكايات والكتب بنستخدم صيغة تانية للماضي: ich war، er hatte، es gab. في الكلام العادي بنستخدم Perfekt، بس sein و haben و Modalverben بنستعملهم في الماضي البسيط حتى في الكلام.",
+      "العربي عنده ماضي واحد. الألماني عنده اتنين: واحد للكلام وواحد للكتابة.",
+      [["Ich war gestern krank.", "كنت عيان امبارح.", "war"], ["Er hatte keine Zeit.", "مكنش عنده وقت.", "hatte"], ["Wir waren in Kairo.", "كنا في القاهرة.", "waren"], ["Ich musste früh aufstehen.", "كان لازم أصحى بدري.", "musste"]]),
+    F(/Imperativ|الأمر/, "صيغة الأمر",
+      "الأمر للمخاطب: الفعل من غير du ومن غير st: Komm her! مع ihr: Kommt her! مع حضرتك (Sie): Kommen Sie bitte! الأفعال المنفصلة بترجع البادئة في الأول: Mach die Tür zu!",
+      "العربي بيقول «تعالى» أو «اقفل». الألماني بيشيل الضمير وبيغير شكل الفعل.",
+      [["Komm bitte her!", "تعالى هنا من فضلك!", "Komm"], ["Mach die Tür zu!", "اقفل الباب!", "Mach"], ["Warten Sie bitte!", "استنى من فضلك!", "Warten"], ["Sei ruhig!", "اسكت!", "Sei"]]),
+    F(/Komparativ|Superlativ|المقارنة|مقارنة|desto/, "المقارنة (Komparativ/Superlativ)",
+      "بنضيف er للمقارنة و am ...sten للأعلى: schnell → schneller → am schnellsten. بنقول als للمقارنة: Berlin ist größer als Bonn. فيه صفات شاذة: gut → besser → am besten.",
+      "العربي بيقول «أكبر من». الألماني بيضيف er على الصفة وبيستخدم als.",
+      [["Berlin ist größer als Bonn.", "برلين أكبر من بون.", "größer"], ["Sie ist die beste Lehrerin.", "هي أحسن مدرسة.", "beste"], ["Ich trinke lieber Tee.", "بفضل أشرب شاي.", "lieber"], ["Das ist billiger.", "ده أرخص.", "billiger"]]),
+    F(/Präposition|in die|auf den|Wechsel|durch/, "حروف الجر (المكان)",
+      "حروف زي in, auf, an, unter, über, vor, hinter: لو فيه حركة (wohin؟) بياخدوا Akkusativ، ولو فيه سكون (wo؟) بياخدوا Dativ. Ich gehe in die Küche / Ich bin in der Küche.",
+      "العربي بيفرق بـ «في» و«إلى». الألماني بيفرق بتغيير الأداة نفسها.",
+      [["Ich gehe in die Küche.", "أنا رايح المطبخ.", "in"], ["Ich bin in der Küche.", "أنا في المطبخ.", "der"], ["Das Buch liegt auf dem Tisch.", "الكتاب على الترابيزة.", "dem"], ["Ich lege das Buch auf den Tisch.", "بحط الكتاب على الترابيزة.", "den"]]),
+    F(/weil|dass|wenn|obwohl|damit|bevor|Nebensatz|nebensatz/, "الجملة الثانوية (Nebensatz)",
+      "بعد weil, dass, wenn, obwohl, als: الفعل المتصرف بيروح آخر الجملة. Ich lerne Deutsch, weil ich in Deutschland arbeiten will.",
+      "في العربي «بتعلم ألماني عشان عايز أشتغل في ألمانيا» والترتيب طبيعي. في الألماني الفعل بيتقفل آخر الجملة.",
+      [["Ich lerne Deutsch, weil ich in Deutschland arbeiten will.", "بتعلم ألماني عشان عايز أشتغل في ألمانيا.", "will"], ["Ich glaube, dass er krank ist.", "أعتقد إنه عيان.", "ist"], ["Wenn ich Zeit habe, komme ich.", "لو عندي وقت هاجي.", "habe"], ["Sie sagt, dass sie morgen kommt.", "بتقول إنها هتيجي بكرة.", "kommt"]]),
+    F(/Relativ/, "الجملة الوصفية (Relativsatz)",
+      "بنوصف اسم بجملة تبدأ بـ der/die/das، والأداة بتاخد الحالة اللي المفروض تاخدها في الجملة الوصفية. Der Mann, der hier arbeitet, ist mein Onkel.",
+      "العربي بيقول «الراجل اللي بيشتغل هنا». الألماني بيستخدم der/die/das بدل «اللي»، والفعل بيروح آخر الجملة.",
+      [["Der Mann, der hier arbeitet, ist mein Onkel.", "الراجل اللي بيشتغل هنا عمي.", "der"], ["Das Buch, das ich lese, ist gut.", "الكتاب اللي بقراه كويس.", "das"], ["Die Frau, die dort steht, ist meine Mutter.", "الست اللي واقفة هناك أمي.", "die"], ["Der Kurs, den ich mache, ist schwer.", "الكورس اللي بعمله صعب.", "den"]]),
+    F(/Passiv|المجهول/, "المبني للمجهول (Passiv)",
+      "werden + التصريف التالت: Das Zimmer wird gereinigt. يعني «الأوضة بتتنضف» من غير ما نقول مين. لو فيه فاعل بنضيفه بـ von.",
+      "العربي بيقول «اتنضفت» أو «بتتنضف». الألماني بيستخدم werden + تصريف في الآخر.",
+      [["Das Zimmer wird jeden Tag gereinigt.", "الأوضة بتتنضف كل يوم.", "wird"], ["Die Patienten werden gut versorgt.", "المرضى بيتعالجوا كويس.", "werden"], ["Das Formular muss ausgefüllt werden.", "الاستمارة لازم تتملا.", "werden"], ["Hier wird viel gearbeitet.", "هنا بيشتغلوا كتير.", "wird"]]),
+    F(/Konjunktiv|würde|hätte|könnte/, "صيغة الاحتمال (Konjunktiv II)",
+      "للأدب والاحتمال: ich würde (كنت هـ)، ich hätte (كان عندي)، ich könnte (كنت أقدر). Könnten Sie mir helfen? أأدب من Können Sie.",
+      "العربي بيقول «لو» و«كنت». الألماني بيغير شكل الفعل نفسه.",
+      [["Ich würde gern kommen.", "كنت نفسي أجي.", "würde"], ["Könnten Sie mir helfen?", "ممكن تساعدني؟", "Könnten"], ["Wenn ich Zeit hätte, würde ich reisen.", "لو كان عندي وقت كنت سافرت.", "hätte"], ["Das wäre super.", "ده هيبقى جامد.", "wäre"]]),
+    F(/Futur|werden/, "المستقبل (Futur)",
+      "werden + المصدر: Ich werde morgen anrufen. في الكلام العادي بنستخدم المضارع + كلمة زمن (Morgen rufe ich an)، بس werden بيدي نية أو توقع.",
+      "العربي بيقول «هكلم» أو «هروح». الألماني بيستخدم werden + الفعل في الآخر.",
+      [["Ich werde morgen anrufen.", "هكلم بكرة.", "werde"], ["Wir werden das schaffen.", "هنعملها.", "werden"], ["Es wird bald regnen.", "هتمطر قريب.", "wird"], ["Du wirst es sehen.", "هتشوفها.", "wirst"]]),
+    F(/Reflexiv|sich/, "الأفعال الانعكاسية (Reflexivverben)",
+      "أفعال زي sich freuen و sich waschen و sich treffen بتحتاج ضمير يرجع للفاعل: ich freue mich، du freust dich، er freut sich. الضمير ده جزء من الفعل.",
+      "العربي بيقول «بفرح» من غير ضمير. الألماني لازم تحط mich/dich/sich.",
+      [["Ich freue mich.", "أنا مبسوط.", "mich"], ["Er wäscht sich.", "هو بيغسل نفسه.", "sich"], ["Wir treffen uns um acht.", "هنتقابل الساعة تمانية.", "uns"], ["Sie interessiert sich für Musik.", "هي مهتمة بالمزيكا.", "sich"]]),
+    F(/Infinitiv|zu \+|um .* zu/, "المصدر مع zu",
+      "بعد تعبيرات زي Ich habe vergessen، Es ist wichtig، Ich versuche بييجي الفعل في صيغة المصدر مع zu في الآخر: Ich versuche, früher zu schlafen. مع الأفعال المنفصلة الـ zu بيدخل في النص: anzurufen.",
+      "العربي بيقول «نسيت أكلمه». الألماني بيقول «نسيت إن أكلمه» وبيحط zu قبل الفعل.",
+      [["Ich habe vergessen, ihn anzurufen.", "نسيت أكلمه.", "anzurufen"], ["Es ist wichtig, viel zu üben.", "مهم تتمرن كتير.", "zu"], ["Ich versuche, früher zu schlafen.", "بحاول أنام بدري.", "zu"], ["Er hat keine Zeit, zu kommen.", "معندوش وقت ييجي.", "zu"]]),
+    F(/Adjektiv|الصفة/, "صفة الاسم (Adjektivdeklination)",
+      "لما الصفة تيجي قبل الاسم، بتاخد نهاية بتعتمد على الأداة والحالة: ein neues Auto، der neue Lehrer، mit dem alten Bus. لو الصفة جت بعد الفعل مبتاخدش نهاية: Das Auto ist neu.",
+      "العربي بيحط الصفة بعد الاسم: «عربية جديدة». الألماني بيحطها قبله وبيغير نهايتها.",
+      [["Ein neues Auto steht hier.", "عربية جديدة واقفة هنا.", "neues"], ["Der neue Lehrer ist nett.", "المدرس الجديد لطيف.", "neue"], ["Ich habe eine kleine Wohnung.", "عندي شقة صغيرة.", "kleine"], ["Ich fahre mit dem alten Bus.", "براكب الأتوبيس القديم.", "alten"]]),
+    F(/Uhr|Uhrzeit|Zahlen|الساعة/, "الساعة والأرقام",
+      "الساعة: Es ist acht Uhr. النص: halb acht يعني سبعة ونص (نص لتمانية). um 14:30 Uhr. von acht bis vier.",
+      "العربي «سبعة ونص»؛ الألماني بيحسب للنص اللي جاي: halb acht = سبعة ونص.",
+      [["Es ist halb acht.", "الساعة سبعة ونص.", "halb"], ["Der Zug fährt um 14:30 Uhr.", "القطر بيقوم ٢:٣٠ الضهر.", "um"], ["Ich arbeite von acht bis vier.", "بشتغل من تمانية لأربعة.", "von"], ["Das kostet zwanzig Euro.", "ده بيتكلف عشرين يورو.", "zwanzig"]]),
+    F(/deshalb|trotzdem|außerdem|sowohl|Konnektor|الروابط/, "روابط الجمل (Konnektoren)",
+      "deshalb (عشان كده)، trotzdem (برغم كده)، außerdem (كمان)، dann (بعدين)، zuerst (الأول). بعدهم الفعل بييجي فورًا: Ich bin müde, deshalb gehe ich schlafen.",
+      "العربي بيربط بـ «فـ» و«بس». الألماني كلمة مستقلة والفعل بعدها على طول.",
+      [["Ich bin müde, deshalb gehe ich schlafen.", "أنا تعبان عشان كده هروح أنام.", "deshalb"], ["Es regnet, trotzdem gehe ich raus.", "بتمطر، برغم كده هخرج.", "trotzdem"], ["Außerdem lerne ich Englisch.", "كمان بتعلم إنجليزي.", "Außerdem"], ["Zuerst frühstücke ich, dann arbeite ich.", "الأول بفطر وبعدين بشتغل.", "dann"]])
+  ];
+
+  function grammarFor(lesson) {
+    const text = (lesson.rule || "") + " " + (lesson.unit.grammar || "") + " " + (lesson.unit.grammarTitle || "");
+    for (const f of G) if (f.k.test(text)) return f;
+    return null;
+  }
+  function drillsFor(lesson, r) {
+    const f = grammarFor(lesson); if (!f) return [];
+    const pick = lesson.id.split("").reduce((a, c) => a + c.charCodeAt(0), 0) % f.ex.length;
+    const ex = f.ex[pick], others = f.ex.filter((_, i) => i !== pick);
+    const gap = ex[2];
+    const sent = ex[0].replace(new RegExp("(^|\\s)" + gap.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "(?=\\s|[.,!?]|$)", "i"), "$1___");
+    const toks = ex[0].replace(/[.!?,:;„“"]/g, "").split(/\s+/).filter(Boolean);
+    const extra = others.flatMap(o => o[0].replace(/[.!?,:;„“"]/g, "").split(/\s+/)).filter(t => !toks.includes(t));
+    return [
+      { kind: "choose", instruction: "طبّق القاعدة: كمّل الفراغ", de: sent, options: [gap, ...others.slice(0, 2).map(o => o[2])], answer: gap, rule: f.t },
+      { kind: "build", instruction: "رتب الكلمات عشان تعمل الجملة", promptAr: ex[1], words: [toks, ...extra.slice(0, 2)], answerWords: toks },
+      { kind: "choose", instruction: "اختار الترجمة الصح", promptAr: ex[1], options: [ex[0], ...others.slice(0, 3).map(o => o[0])], answer: ex[0], rule: f.t }
+    ];
+  }
+  window.GRAM = { list: G, grammarFor, drillsFor };
+})();
 
 </script>
 <script>
@@ -2734,21 +2888,21 @@ window.DP_ORIG={"leben": [{"title": "المطار والجوازات", "titleDe"
 
   /* ---------- audio ---------- */
   const TTS = "speechSynthesis" in window && "SpeechSynthesisUtterance" in window;
-  function speak(text, after) {
+  function speak(text, after, rate) {
     if (!TTS) return;
     speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(text); u.lang = "de-DE"; u.rate = S.rate;
+    const u = new SpeechSynthesisUtterance(text); u.lang = "de-DE"; u.rate = rate || S.rate;
     const v = speechSynthesis.getVoices().find(v => /^de/i.test(v.lang)); if (v) u.voice = v;
     if (after) u.onend = after;
     speechSynthesis.speak(u);
   }
   if (TTS) speechSynthesis.getVoices();
-  const spk = (t, big) => TTS ? `<button type="button" class="spk ${big ? "big" : ""}" data-say="${esc(t)}" aria-label="اسمع">🔊</button>` : "";
+  const spk = (t, big) => TTS ? `<span class="spk2"><button type="button" class="spk ${big ? "big" : ""}" data-say="${esc(t)}" aria-label="اسمع عادي">🔊</button><button type="button" class="spk slow ${big ? "big" : ""}" data-say-slow="${esc(t)}" aria-label="اسمع بالراحة">🐢</button></span>` : "";
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 
   /* ---------- shell ---------- */
-  let view = { name: "home" };
-  const NAV = [["home", "الرئيسية", "M12 3l9 8h-3v9h-4v-6H10v6H6v-9H3z"], ["learn", "التعلم", "M12 3 2 8l10 5 8-4v6h2V8zm-6 8.5V16c0 1.7 2.7 3 6 3s6-1.3 6-3v-4.5l-6 3z"], ["tutor", "المدرس الذكي", "M4 4h16a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H8l-4 4zm3 4v2h10V8zm0 4v2h7v-2z"], ["review", "المراجعة", "M4 5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2zm3 3h10V6H7zm0 4h7v-2H7z"], ["profile", "حسابي", "M12 12a5 5 0 1 0-5-5 5 5 0 0 0 5 5zm0 2c-4.4 0-8 2.2-8 5v1h16v-1c0-2.8-3.6-5-8-5z"]];
+  let view = { name: "home" }, lid = null;
+  const NAV = [["home", "الرئيسية", "M12 3l9 8h-3v9h-4v-6H10v6H6v-9H3z"], ["learn", "التعلم", "M12 3 2 8l10 5 8-4v6h2V8zm-6 8.5V16c0 1.7 2.7 3 6 3s6-1.3 6-3v-4.5l-6 3z"], ["review", "المراجعة", "M4 5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2zm3 3h10V6H7zm0 4h7v-2H7z"], ["profile", "حسابي", "M12 12a5 5 0 1 0-5-5 5 5 0 0 0 5 5zm0 2c-4.4 0-8 2.2-8 5v1h16v-1c0-2.8-3.6-5-8-5z"]];
   const stats = () => `<div class="stats"><span class="pill gold">🔥 ${S.streak}</span><span class="pill">⚡ <b dir="ltr">${S.xp} XP</b></span><span class="pill gold">★ <b dir="ltr">${doneCount()}/${DP.lessons.length}</b></span></div>`;
   function shell(html, tab) {
     $app.innerHTML = `<div class="wrap">${tab ? stats() : ""}${html}</div>` + (tab ? `<nav>${NAV.map(([id, t, p]) => `<button type="button" data-go="${id}" class="${tab === id ? "on" : ""}" ${tab === id ? 'aria-current="page"' : ""}><svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true"><path d="${p}"/></svg>${t}</button>`).join("")}</nav>` : "");
@@ -2804,13 +2958,20 @@ window.DP_ORIG={"leben": [{"title": "المطار والجوازات", "titleDe"
     shell(`${back("learn", "خريطة التعلم")}<p class="dim">${l.level} · الوحدة ${l.unit.n}: ${esc(l.unit.title)}</p><h2>${esc(l.title)}</h2>
     ${sec(1, "مقدمة الدرس والهدف", "Ziel", `<p>يا ${esc(S.name || "بطل")}، في آخر الدرس هتعرف ${l.words.length} كلمات جديدة، وتطبق القاعدة دي: <b>${esc(l.rule)}</b></p>`, 1)}
     ${sec(2, "المفردات", "Wortschatz", l.words.map(wordRow).join(""), 1)}
-    ${sec(3, "القاعدة", "Grammatik", `<p class="rule">${esc(l.rule)}</p><h4>${esc(l.unit.grammarTitle)}</h4><p>${esc(l.unit.grammar)}</p>`)}
+    ${sec(3, "القاعدة", "Grammatik", (() => {
+      const g = window.GRAM && window.GRAM.grammarFor(l);
+      return `<p class="rule">${esc(l.rule)}</p>
+      ${g ? `<h4>${esc(g.t)}</h4><p>${esc(g.why)}</p><p class="diff">${esc(g.ar)}</p>
+      <h4>أمثلة</h4>${g.ex.map(e => `<div class="line">${spk(e[0])}<div>${de(e[0], "block")}<span class="dim">${esc(e[1])}</span></div></div>`).join("")}` : ""}
+      <h4>${esc(l.unit.grammarTitle)}</h4><p>${esc(l.unit.grammar)}</p>`; })())}
     ${sec(4, "الاستماع", "Hören", TTS ? `<p class="dim">اسمع الأول من غير ما تبص على الحوار.</p><button type="button" class="btn ghost" data-say="${esc(l.dialogue.map(d => d[0]).join(" "))}">🔊 اسمع الحوار كله</button>` : `<p>المتصفح ده مبيشغلش صوت. اقرا الحوار تحت بصوت عالي.</p>`)}
     ${sec(5, "النطق", "Aussprache", l.words.slice(0, 4).map(w => `<div class="word">${spk(w.de)}<span class="de" dir="ltr"><b>${esc(w.de)}</b></span>${SR ? `<button type="button" class="mic" data-mic="${esc(w.de)}" aria-label="انطق">🎤</button><span class="ar dim"></span>` : ""}</div>`).join("") + `<p class="dim small">${SR ? "دوس على الميكروفون وانطق الكلمة. التقييم تقريبي." : "اسمع الكلمة وكررها بصوت عالي."}</p>`)}
     ${sec(6, "الحوار", "Dialog", l.dialogue.map((d, i) => line(d, i)).join(""))}
     ${sec(7, "القراءة", "Lesen", `<p class="de block" dir="ltr">${esc(l.dialogue.map(d => d[0]).join(" "))}</p><details class="inner"><summary>الترجمة</summary><p>${esc(l.dialogue.map(d => d[1]).join(" "))}</p></details>`)}
-    ${sec(8, "الكتابة", "Schreiben", `<p>${esc(writingPrompt(l))}</p><button type="button" class="btn ghost" data-act="write" data-v="${l.id}">اكتب وصحّح</button>`)}
-    ${sec(9, "أهم النقط", "Zusammenfassung", `<ul><li>${esc(l.rule)}</li><li>${esc(l.unit.grammarTitle)}</li>${l.words.slice(0, 4).map(w => `<li>${de(w.de)} = ${esc(w.ar)}</li>`).join("")}</ul>`)}
+    ${sec(8, "الكتابة والتصحيح", "Schreiben", `<p>${esc(writingPrompt(l))}</p><textarea id="wtext" class="field" dir="ltr" rows="4" spellcheck="false" maxlength="1500" placeholder="Ich heiße …">${esc(lid === l.id ? wtext : "")}</textarea><div class="keys" dir="ltr">${["ä", "ö", "ü", "ß"].map(c => `<button type="button" data-key="${c}">${c}</button>`).join("")}</div><button type="button" class="btn" data-act="lcorrect" data-v="${l.id}">صحّح كتابتي</button>${lid === l.id && wres ? result(wres, wtext) : ""}
+  <p class="dim small">المصحح بيكشف الأخطاء الشائعة (ترتيب الفعل، التصريف، الحالة، الأداة، الأوملاوت، حروف الأسماء). مش ضمان إن الجملة سليمة 100%.</p>`, lid === l.id && wres ? 1 : 0)}
+    ${sec(9, "جرّب الكلام", "Sprechen", `<p>موقف بسيط تكتب فيه دورك، والطرف التاني بيرد. تصحيح فوري لكل جملة.</p><button type="button" class="btn ghost" data-act="lchat" data-v="${l.id}">🗣 ابدأ المحادثة</button>`)}
+    ${sec(10, "أهم النقط", "Zusammenfassung", `<ul><li>${esc(l.rule)}</li><li>${esc(l.unit.grammarTitle)}</li>${l.words.slice(0, 4).map(w => `<li>${de(w.de)} = ${esc(w.ar)}</li>`).join("")}</ul>`)}
     <div class="sticky"><button type="button" class="btn" data-act="quiz" data-v="${l.id}">ابدأ اختبار الدرس</button></div>`);
   };
   const writingPrompt = l => `اكتب ${{ A1: "3 جمل بسيطة", A2: "5 جمل", B1: "فقرة قصيرة (حوالي 60 كلمة)", B2: "نص منظم (حوالي 100 كلمة)" }[l.level]} عن «${l.title}»، استخدم 3 كلمات على الأقل من الدرس وطبّق القاعدة.`;
@@ -2929,13 +3090,13 @@ window.DP_ORIG={"leben": [{"title": "المطار والجوازات", "titleDe"
         ${chat.log.map(m => m.me ? `<div class="msg me" dir="ltr">${esc(m.me)}</div>${m.fix}` : `<div class="msg">${spk(m.de)} ${de(m.de, "block")}<small class="dim">${esc(m.ar)}</small></div>`).join("")}
         ${turn ? `<div class="card"><b>دورك:</b> قول بالألماني «${esc(turn[2])}»</div><textarea id="reply" class="field" dir="ltr" rows="2" spellcheck="false" maxlength="400"></textarea><div class="keys" dir="ltr">${["ä", "ö", "ü", "ß"].map(c => `<button type="button" data-key="${c}">${c}</button>`).join("")}</div><button type="button" class="btn" data-act="reply">ابعت</button><button type="button" class="btn ghost" data-act="hint">مش عارف، وريني الجملة</button>` : `<div class="fb good"><b>خلصت المحادثة، برافو ${esc(me())}!</b></div>`}`;
     }
-    shell(`<h2>المدرس الذكي</h2><p class="dim">مصحح جوه التطبيق شغال من غير نت: بيكشف الأخطاء الشائعة (ترتيب الفعل، التصريف، الحالة، الأداة، الأوملاوت، حروف الأسماء). مش ذكاء اصطناعي، فلو مطلعش غلط ده مش ضمان إن الجملة كاملة.</p>${tabs}${body}`, "tutor");
+    shell(`<h2>المحادثة والتصحيح</h2><p class="dim">مصحح جوه التطبيق شغال من غير نت: بيكشف الأخطاء الشائعة (ترتيب الفعل، التصريف، الحالة، الأداة، الأوملاوت، حروف الأسماء). مش ذكاء اصطناعي، فلو مطلعش غلط ده مش ضمان إن الجملة كاملة.</p>${tabs}${body}`, "tutor");
   };
   function issueList(r) { return r.issues.map(x => `<li><s class="de block" dir="ltr">${esc(x.from)}</s><b class="de block" dir="ltr">${esc(x.to)}</b><small>${esc(x.why)}</small></li>`).join(""); }
   function result(r, text) {
     const used = wl && wl.words ? DP.usedWords(text, wl.words) : null;
     const n = text.trim().split(/\s+/).length;
-    return `<div class="fb ${r.issues.length ? "no" : "good"}">${wl && wl.min ? `<p><b>عدد الكلمات: ${n} من ${wl.min}</b></p>` : ""}${r.issues.length ? `<b>ملاحظات: ${r.issues.length}</b><ul>${issueList(r)}</ul><b>الجملة بعد التصحيح</b><p class="de block" dir="ltr">${esc(r.corrected)}</p>` : `<b>ملقيتش أخطاء من الأنواع اللي بعرف أكشفها 👍</b>`}
+    return `<div class="fb ${r.issues.length ? "no" : "note"}">${wl && wl.min ? `<p><b>عدد الكلمات: ${n} من ${wl.min}</b></p>` : ""}${r.issues.length ? `<b>ملاحظات: ${r.issues.length}</b><ul>${issueList(r)}</ul><b>الجملة بعد التصحيح</b><p class="de block" dir="ltr">${esc(r.corrected)}</p>` : `<b>ملقيتش أخطاء من الأنواع اللي المصحح بيعرفها.</b><p>ده مش معناه إن الجملة صح. المصحح بيعرف مجموعة أخطاء شائعة بس (ترتيب الفعل، التصريف، الحالة، الأداة، الإملاء)، ومش بيقيس المعنى ولا كل القواعد. راجعها مع مدرس أو قارنها بنموذج قبل ما تعتمد عليها.</p>`}
       ${used ? `<p>استخدمت ${used.length} من كلمات الدرس${used.length ? ": " + used.map(w => de(w.de)).join("، ") : ""}. ${used.length < 3 ? "حاول توصل لـ 3." : "تمام!"}</p>` : ""}${wl && wl.rule ? `<p>راجع بنفسك إنك طبقت: ${esc(wl.rule)}</p>` : ""}</div>`;
   }
   function startChat(i) {
@@ -3007,6 +3168,7 @@ window.DP_ORIG={"leben": [{"title": "المطار والجوازات", "titleDe"
     const el = e.target.closest("button"); if (!el) return;
     const d = el.dataset, v = d.v;
     if (d.say !== undefined) return speak(d.say);
+    if (d.saySlow !== undefined) return speak(d.saySlow, null, 0.55);
     if (d.go) { card = null; return go(d.go); }
     if (d.lesson) return go("lesson", { lesson: lessonById(d.lesson) });
     if (d.star) { if (S.stars[d.star]) delete S.stars[d.star]; else S.stars[d.star] = 1; save(); el.textContent = S.stars[d.star] ? "★" : "☆"; return; }
@@ -3028,6 +3190,8 @@ window.DP_ORIG={"leben": [{"title": "المطار والجوازات", "titleDe"
       case "placement": return startQuiz(placementItems(), { placement: true, exam: null });
       case "mistakes": return startQuiz(Object.values(S.mistakes).slice(0, 15).map(x => Object.assign({}, x)), { mistakes: true });
       case "write": { const l = lessonById(v); wl = { prompt: writingPrompt(l), words: l.words, rule: l.rule }; wtext = ""; wres = null; tab = "write"; return go("tutor"); }
+      case "lcorrect": { const l = lessonById(v); wl = { prompt: writingPrompt(l), words: l.words, rule: l.rule }; lid = l.id; wres = DP.correct(wtext || ""); return render(); }
+      case "lchat": { lid = v; tab = "chat"; startChat(0); return go("tutor"); }
       case "examwrite": wl = { prompt: { A1: "اكتب رسالة قصيرة لصاحبك: اعزمه على عيد ميلادك وقوله اليوم والساعة والمكان (حوالي 30 كلمة).", A2: "اكتب إيميل لمديرك: اعتذر عن الغياب عشان عيان واسأل عن جدول الأسبوع الجاي (حوالي 40 كلمة).", B1: "اكتب رأيك: الشغل بالورديات له مميزات ولا عيوب أكتر؟ (حوالي 80 كلمة).", B2: "اكتب مقال رأي: هل ألمانيا لازم تستقطب تمريض من برة؟ (حوالي 150 كلمة)." }[v] }; wtext = ""; wres = null; tab = "write"; return go("tutor");
       case "tab": tab = v; return render();
       case "correct": wtext = document.getElementById("wtext").value; if (!wtext.trim()) return; wres = DP.correct(wtext); addXP(2); return render();
