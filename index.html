@@ -9,6 +9,11 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="DeutschPath">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<style>html,body{background:#f2f8f3}#boot{position:fixed;inset:0;z-index:99;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:radial-gradient(560px 300px at 85% -80px,#dff5e5 0%,#dff5e500 70%),#f2f8f3;transition:opacity .25s}#boot img{width:96px;height:96px;border-radius:22px;box-shadow:0 6px 18px #0b5c3b33}#boot b{color:#0e7a4e;font:900 22px system-ui,Tahoma,sans-serif}#boot i{color:#5e7569;font:600 14px system-ui,Tahoma,sans-serif;font-style:normal}</style>
 <style>
 :root{--bg:#f2f8f3;--surface:#fff;--text:#17352b;--dim:#5e7569;--border:#d7e8dc;--accent:#0e7a4e;--bright:#15965e;--dark:#0b5c3b;--gbg:#dff5e5;--blue:#1283bc;--blue-btn:#22a6e8;--bbg:#e1f2fc;--violet:#6d4ac8;--vbg:#ece5fb;--orange:#d96c00;--obg:#fff0d9;--gold:#e8930c;--red:#e5484d;--rbg:#ffe9e7}
 *{box-sizing:border-box}
@@ -67,9 +72,13 @@ body{overflow-x:hidden}
 .link,.x,.star{min-height:44px;min-width:44px}
 .land{overflow:hidden}
 li s.de{color:var(--dim);font-weight:400}li small{display:block}
+.btn.rec{background:var(--red);box-shadow:0 4px 0 #a92b30}.recbox audio,.take audio{width:100%;margin:6px 0}.take{border-bottom:1px solid var(--border);padding:8px 0}
+.check{display:flex;gap:12px;align-items:center;min-height:44px;font-weight:600}.check input{width:24px;height:24px;flex:none;accent-color:var(--bright)}
+.model{background:var(--bg);border-radius:14px;padding:12px;font-weight:500}.pts{text-align:left;padding-left:20px}a.card{text-decoration:none;color:inherit}summary{min-height:44px;display:list-item;padding-top:8px}
 </style>
 </head>
 <body>
+<div id="boot"><img src="icon-192.png" alt=""><b>DeutschPath</b><i>بيتعلّم…</i></div>
 <main id="app"></main>
 <noscript>التطبيق محتاج JavaScript.</noscript>
 <script>
@@ -319,6 +328,7 @@ li s.de{color:var(--dim);font-weight:400}li small{display:block}
         const p = bare(w[i]).toLowerCase();
         if (!PRON.includes(p)) continue;
         const prev = bare(w[i - 1]).toLowerCase();
+        if (/^(von|mit|bei|zu|nach|aus|seit|für|ohne|gegen)$/.test(prev)) continue;
         if (prev === "und" && i > 1 && PRON.includes(bare(w[i - 2]).toLowerCase())) continue;
         const sub = SUB.includes(prev) && prev !== "als" || (prev === "als" && /,$/.test(w[i - 2] || ""));
         const first = i === 0 || LINK.test(prev) || sub || /[,;:]$/.test(w[i - 1] || "") && i + 1 < w.length;
@@ -421,7 +431,7 @@ li s.de{color:var(--dim);font-weight:400}li small{display:block}
         const directly = adjacent || (accVerb && /^(ich|du|er|wir|sie|auch|gern|jetzt|noch|bitte)$/.test(prev) && k > 1);
         const hasSubject = /^(für|ohne|durch|gegen|gibt)$/.test(prev) || w.slice(0, k).some(x => /^(ich|du|er|wir|sie)$/i.test(bare(x)));
         if (info.g === "der" && directly && hasSubject && MASC_ACC[art]) fix(MASC_ACC[art], "حالة النصب (Akkusativ): المذكر بيتغير");
-        if (/^(mit|bei|von|zu|aus|seit|nach)$/.test(prev)) {
+        if (/^(mit|bei|von|zu|aus|seit|nach)$/.test(prev) && !(prev === "nach" && /^(Ansicht|Meinung)$/.test(bare(w[k - 2])))) {
           const map = DAT[info.g === "die" ? "f" : "m"];
           if (map[art]) fix(map[art], `بعد ${prev} بييجي dativ`);
         }
@@ -2724,11 +2734,12 @@ window.DP_ORIG={"leben": [{"title": "المطار والجوازات", "titleDe"
 
   /* ---------- audio ---------- */
   const TTS = "speechSynthesis" in window && "SpeechSynthesisUtterance" in window;
-  function speak(text) {
+  function speak(text, after) {
     if (!TTS) return;
     speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(text); u.lang = "de-DE"; u.rate = S.rate;
     const v = speechSynthesis.getVoices().find(v => /^de/i.test(v.lang)); if (v) u.voice = v;
+    if (after) u.onend = after;
     speechSynthesis.speak(u);
   }
   if (TTS) speechSynthesis.getVoices();
@@ -2743,7 +2754,7 @@ window.DP_ORIG={"leben": [{"title": "المطار والجوازات", "titleDe"
     $app.innerHTML = `<div class="wrap">${tab ? stats() : ""}${html}</div>` + (tab ? `<nav>${NAV.map(([id, t, p]) => `<button type="button" data-go="${id}" class="${tab === id ? "on" : ""}" ${tab === id ? 'aria-current="page"' : ""}><svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true"><path d="${p}"/></svg>${t}</button>`).join("")}</nav>` : "");
   }
   let timer = null;
-  function go(name, extra) { clearInterval(timer); if (TTS) speechSynthesis.cancel(); view = Object.assign({ name }, extra); render(); window.scrollTo(0, 0); }
+  function go(name, extra) { clearInterval(timer); if (window.dpLeave) window.dpLeave(); if (TTS) speechSynthesis.cancel(); view = Object.assign({ name }, extra); render(); window.scrollTo(0, 0); }
   const back = (to, label = "رجوع") => `<button type="button" class="link" data-go="${to}">← ${label}</button>`;
   const levelChips = (cur, act) => `<div class="chips" dir="ltr">${L.map(l => `<button type="button" class="chip" data-act="${act}" data-v="${l}" style="${cur === l ? `background:${META[l].color};border-color:${META[l].color};color:#fff` : ""}" aria-pressed="${cur === l}">${l}</button>`).join("")}</div>`;
   let level = "A1";
@@ -2764,10 +2775,13 @@ window.DP_ORIG={"leben": [{"title": "المطار والجوازات", "titleDe"
   screens.home = () => {
     const n = nextLesson(), goalXP = S.day.d === today() ? S.day.xp : 0;
     shell(`<h2>أهلًا ${esc(me())} 👋</h2>
+    <div id="inst" hidden></div>
     <div class="card"><div class="row"><b>هدف النهارده</b><b dir="ltr">${goalXP}/${S.goal} XP</b></div><div class="bar"><i style="width:${Math.min(100, goalXP / S.goal * 100)}%"></i></div></div>
     <div class="card hero"><p class="dim">${n.level} · ${esc(n.unit.title)}</p><h3>${esc(n.title)}</h3><button type="button" class="btn" data-lesson="${n.id}">${doneCount() ? "كمّل الدرس" : "ابدأ أول درس"}</button></div>
     ${L.map(l => { const ls = DP.lessons.filter(x => x.level === l), d = ls.filter(x => S.done[x.id]).length; return `<button type="button" class="card tile" data-act="level" data-v="${l}"><div class="row"><b><span class="tag" style="background:${META[l].color}">${l}</span> ${META[l].title}</b><span class="dim">${d}/${ls.length}</span></div><div class="bar"><i style="width:${d / ls.length * 100}%;background:${META[l].color}"></i></div></button>`; }).join("")}
-    <div class="grid2"><button type="button" class="card tile" data-go="pflege">🩺<b>ألماني التمريض</b><span class="dim">${PFLEGE.length} موقف</span></button>
+    <div class="grid2"><button type="button" class="card tile" data-go="speak">🎙<b>التحدث</b><span class="dim">سؤال كل يوم</span></button>
+    <button type="button" class="card tile" data-go="goethe">🏅<b>تحضير Goethe B2</b><span class="dim">كتابة ومحادثة</span></button>
+    <button type="button" class="card tile" data-go="pflege">🩺<b>ألماني التمريض</b><span class="dim">${PFLEGE.length} موقف</span></button>
     <button type="button" class="card tile" data-go="exam">📝<b>امتحان تجريبي</b><span class="dim">بنظام Goethe</span></button>
     <button type="button" class="card tile" data-go="leben">🇩🇪<b>الحياة في ألمانيا</b><span class="dim">${LEBEN.length} موقف</span></button>
     <button type="button" class="card tile" data-go="placement">🎯<b>حدد مستواك</b><span class="dim">١٢ سؤال</span></button></div>`, "home");
@@ -2903,7 +2917,7 @@ window.DP_ORIG={"leben": [{"title": "المطار والجوازات", "titleDe"
     const tabs = `<div class="tabs">${[["write", "كتابة وتصحيح"], ["chat", "محادثة"]].map(([k, t]) => `<button type="button" class="chip ${tab === k ? "on" : ""}" data-act="tab" data-v="${k}">${t}</button>`).join("")}</div>`;
     let body = "";
     if (tab === "write") {
-      body = `${wl ? `<div class="card"><b>المطلوب</b><p>${esc(wl.prompt)}</p>${wl.words ? `<p class="dim">كلمات تساعدك: ${wl.words.map(w => de(w.de)).join(" · ")}</p>` : ""}</div>` : `<p class="dim">اكتب أي جمل بالألماني.</p>`}
+      body = `${wl ? `<div class="card"><b>المطلوب</b><p ${wl.ltr ? 'dir="ltr"' : ""}>${esc(wl.prompt)}</p>${wl.min ? `<p class="dim">على الأقل ${wl.min} كلمة</p>` : ""}${wl.words ? `<p class="dim">كلمات تساعدك: ${wl.words.map(w => de(w.de)).join(" · ")}</p>` : ""}</div>` : `<p class="dim">اكتب أي جمل بالألماني.</p>`}
       <textarea id="wtext" class="field" dir="ltr" rows="6" spellcheck="false" maxlength="3000" placeholder="Ich heiße …">${esc(wtext)}</textarea>
       <div class="keys" dir="ltr">${["ä", "ö", "ü", "ß"].map(c => `<button type="button" data-key="${c}">${c}</button>`).join("")}</div>
       <button type="button" class="btn" data-act="correct">صحّح</button>${wres ? result(wres, wtext) : ""}`;
@@ -2920,7 +2934,8 @@ window.DP_ORIG={"leben": [{"title": "المطار والجوازات", "titleDe"
   function issueList(r) { return r.issues.map(x => `<li><s class="de block" dir="ltr">${esc(x.from)}</s><b class="de block" dir="ltr">${esc(x.to)}</b><small>${esc(x.why)}</small></li>`).join(""); }
   function result(r, text) {
     const used = wl && wl.words ? DP.usedWords(text, wl.words) : null;
-    return `<div class="fb ${r.issues.length ? "no" : "good"}">${r.issues.length ? `<b>ملاحظات: ${r.issues.length}</b><ul>${issueList(r)}</ul><b>الجملة بعد التصحيح</b><p class="de block" dir="ltr">${esc(r.corrected)}</p>` : `<b>ملقيتش أخطاء من الأنواع اللي بعرف أكشفها 👍</b>`}
+    const n = text.trim().split(/\s+/).length;
+    return `<div class="fb ${r.issues.length ? "no" : "good"}">${wl && wl.min ? `<p><b>عدد الكلمات: ${n} من ${wl.min}</b></p>` : ""}${r.issues.length ? `<b>ملاحظات: ${r.issues.length}</b><ul>${issueList(r)}</ul><b>الجملة بعد التصحيح</b><p class="de block" dir="ltr">${esc(r.corrected)}</p>` : `<b>ملقيتش أخطاء من الأنواع اللي بعرف أكشفها 👍</b>`}
       ${used ? `<p>استخدمت ${used.length} من كلمات الدرس${used.length ? ": " + used.map(w => de(w.de)).join("، ") : ""}. ${used.length < 3 ? "حاول توصل لـ 3." : "تمام!"}</p>` : ""}${wl && wl.rule ? `<p>راجع بنفسك إنك طبقت: ${esc(wl.rule)}</p>` : ""}</div>`;
   }
   function startChat(i) {
@@ -3025,7 +3040,7 @@ window.DP_ORIG={"leben": [{"title": "المطار والجوازات", "titleDe"
       case "flip": card.open = true; return render();
       case "rate": { const k = card.w.de, box = +v ? Math.min(5, ((S.srs[k] && S.srs[k].box) || 0) + 1) : 0; S.srs[k] = { box, due: Date.now() + [0.007, 1, 2, 4, 9, 21][box] * 864e5 }; addXP(+v); const n = dueWords()[0]; card = n ? { w: n, open: false } : null; return render(); }
       case "export": { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(S)], { type: "application/json" })); a.download = `deutschpath-${today()}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); return; }
-      case "reset": if (confirm("متأكد؟ كل تقدمك هيتمسح.")) { S = fresh(); save(); go("welcome"); } return;
+      case "reset": if (confirm("متأكد؟ كل تقدمك وتسجيلاتك هتتمسح.")) { if (window.dpWipe) window.dpWipe(); S = fresh(); save(); go("welcome"); } return;
     }
   });
   $app.addEventListener("input", e => { if (e.target.id === "typed") Q.typed = e.target.value; if (e.target.id === "wtext") wtext = e.target.value; });
@@ -3050,10 +3065,222 @@ window.DP_ORIG={"leben": [{"title": "المطار والجوازات", "titleDe"
       r.start();
     } catch (e) { out.textContent = "التسجيل مش متاح هنا، كرر ورا الصوت."; }
   }
+  window.UI = { screens, shell, go, render, back, esc, de, spk, speak, META, today, levelChips, addXP,
+    state: () => S, view: () => view.name,
+    write: task => { wl = task; wtext = ""; wres = null; tab = "write"; go("tutor"); } };
   view = { name: S.welcomed ? "home" : "welcome" };
   render();
 })();
 
 </script>
+<script>
+/* Version 2: speaking, shadowing, a 2-minute daily recording and Goethe B2 Sprechen/Schreiben practice.
+   Recordings never leave the device. Nothing here grades a voice: the learner listens and self-checks. */
+(function () {
+  const U = window.UI, { screens, shell, go, back, esc, de, spk, META } = U;
+  const $app = document.getElementById("app");
+  const CAN = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder);
+
+  /* ---------- recordings on this device (IndexedDB) ---------- */
+  const KEEP = 7;
+  let dbp = null;
+  function db() {
+    if (!dbp) dbp = new Promise((ok, no) => { const r = indexedDB.open("dp2-audio", 1); r.onupgradeneeded = () => r.result.createObjectStore("daily", { keyPath: "id" }); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
+    return dbp;
+  }
+  async function tx(mode, fn) { const d = await db(); return new Promise((ok, no) => { const t = d.transaction("daily", mode), q = fn(t.objectStore("daily")); t.oncomplete = () => ok(q && q.result); t.onerror = t.onabort = () => no(t.error); }); }
+  const allDaily = async () => ((await tx("readonly", s => s.getAll())) || []).sort((a, b) => b.id - a.id);
+  async function addDaily(rec) { await tx("readwrite", s => s.put(rec)); for (const x of (await allDaily()).slice(KEEP)) await tx("readwrite", s => s.delete(x.id)); }
+  window.dpWipe = () => { tx("readwrite", s => s.clear()).catch(() => {}); };
+
+  /* ---------- recorder: one at a time ---------- */
+  let active = null, clips = {}, note = "", gen = 0;
+  function stop() { if (active && active.r.state !== "inactive") active.r.stop(); }
+  async function record(slot, maxSec, done) {
+    if (active) return stop();
+    const mine = ++gen;
+    if (window.speechSynthesis) speechSynthesis.cancel();
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      if (mine !== gen || active) { stream.getTracks().forEach(t => t.stop()); return; }
+      const r = new MediaRecorder(stream), chunks = [], started = Date.now();
+      const tick = setInterval(() => { const s = Math.floor((Date.now() - started) / 1000), el = document.getElementById("rectime"); if (el) el.textContent = mmss(s); if (s >= maxSec) stop(); }, 250);
+      active = { r, slot };
+      r.ondataavailable = e => e.data.size && chunks.push(e.data);
+      r.onstop = () => {
+        clearInterval(tick); stream.getTracks().forEach(t => t.stop()); active = null;
+        const blob = new Blob(chunks, { type: r.mimeType || "audio/webm" });
+        if (blob.size) done(blob, Math.round((Date.now() - started) / 1000));
+      };
+      r.start(); note = ""; U.render();
+    } catch (e) {
+      note = "مقدرتش أوصل للميكروفون. اسمح للموقع يستخدمه من إعدادات المتصفح، أو سجّل بتطبيق التسجيل في موبايلك وارجع علّم القايمة.";
+      U.render();
+    }
+  }
+  const mmss = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+  const setClip = (slot, blob) => { if (clips[slot]) URL.revokeObjectURL(clips[slot]); clips[slot] = URL.createObjectURL(blob); };
+  window.dpLeave = () => { gen++; if (active) { active.r.ondataavailable = null; const r = active.r; r.onstop = () => { r.stream.getTracks().forEach(t => t.stop()); active = null; }; r.stop(); } Object.values(clips).forEach(u => URL.revokeObjectURL(u)); clips = {}; note = ""; };
+
+  const recorder = (slot, max, label = "سجّل") => !CAN
+    ? `<p class="fb no">المتصفح ده مبيسجلش صوت. سجّل بتطبيق التسجيل في موبايلك واسمع نفسك.</p>`
+    : `<div class="recbox"><button type="button" class="btn ${active && active.slot === slot ? "rec" : ""}" data-rec="${slot}" data-max="${max}" ${active && active.slot !== slot ? "disabled" : ""}>${active && active.slot === slot ? `⏹ وقف التسجيل <span id="rectime" dir="ltr">0:00</span>` : `🎙 ${clips[slot] ? "سجّل تاني" : label}`}</button>${clips[slot] ? `<audio controls src="${clips[slot]}" id="au-${slot}"></audio>` : ""}</div>`;
+  const checks = list => `<div class="card"><b>اسمع نفسك وعلّم</b>${list.map(t => `<label class="check"><input type="checkbox"> <span>${t}</span></label>`).join("")}<p class="dim small">دي مراجعة ذاتية. التطبيق مبيقيّمش صوتك.</p></div>`;
+
+  /* ---------- daily speaking prompt ---------- */
+  const PROMPTS = {
+    A1: [["Stell dich vor: Name, Land, Beruf.", "عرّف بنفسك: اسمك، بلدك، شغلك."], ["Beschreibe deine Familie.", "اوصف عيلتك."], ["Was machst du am Morgen?", "بتعمل إيه الصبح؟"], ["Was isst und trinkst du gern?", "بتحب تاكل وتشرب إيه؟"], ["Beschreibe dein Zimmer.", "اوصف أوضتك."]],
+    A2: [["Was hast du gestern gemacht?", "عملت إيه امبارح؟"], ["Erzähle von deinem letzten Urlaub.", "احكي عن آخر إجازة."], ["Was möchtest du nächstes Jahr machen?", "عايز تعمل إيه السنة الجاية؟"], ["Du bist krank. Was sagst du beim Arzt?", "إنت عيان، هتقول إيه للدكتور؟"], ["Vergleiche zwei Städte.", "قارن بين مدينتين."]],
+    B1: [["Warum lernst du Deutsch?", "بتتعلم ألماني ليه؟"], ["Was würdest du mit viel Geld machen?", "لو معاك فلوس كتير هتعمل إيه؟"], ["Beschreibe einen Menschen, der wichtig für dich ist.", "اوصف حد مهم في حياتك."], ["Handy im Unterricht: ja oder nein?", "الموبايل في المحاضرة: آه ولا لأ؟"], ["Wie bleibt man gesund?", "الواحد يحافظ على صحته إزاي؟"]],
+    B2: [["Sollte man im Schichtdienst weniger Stunden arbeiten?", "المفروض ساعات شغل الورديات تقل؟"], ["Welche Vorteile und Nachteile hat es, im Ausland zu arbeiten?", "مميزات وعيوب الشغل برة؟"], ["Verändert künstliche Intelligenz die Pflege?", "الذكاء الاصطناعي هيغير التمريض؟"], ["Wie kann man Stress im Beruf reduzieren?", "إزاي نقلل ضغط الشغل؟"], ["Was bedeutet für dich ein guter Arbeitsplatz?", "يعني إيه مكان شغل كويس؟"]]
+  };
+  let lv = null, promptShift = 0, shadowI = 0;
+  const level = () => lv || (DP.lessons.find(l => !U.state().done[l.id]) || DP.lessons[199]).level;
+  const dayNo = () => Math.floor((Date.now() - new Date().getTimezoneOffset() * 60000) / 864e5);
+  const lessonFor = l => DP.lessons.find(x => x.level === l && !U.state().done[x.id]) || DP.lessons.find(x => x.level === l);
+  const chips = () => U.levelChips(level(), "none").replace(/data-act="none" data-v/g, "data-lv");
+
+  screens.speak = () => {
+    const l = level(), list = PROMPTS[l], p = list[(dayNo() + promptShift) % list.length], les = lessonFor(l);
+    shell(`${back("home")}<h2>التحدث</h2>${chips()}
+      <div class="card hero"><p class="dim">سؤال النهارده</p><p class="big">${de(p[0])} ${spk(p[0])}</p><p class="center">${esc(p[1])}</p>
+      <p class="dim">استخدم كلمات من درس «${esc(les.title)}»: ${les.words.slice(0, 5).map(w => de(w.de)).join(" · ")}</p>
+      ${recorder("prompt", 180)}${note ? `<p class="fb no">${esc(note)}</p>` : ""}
+      <button type="button" class="link" data-s="other">سؤال تاني ↻</button></div>
+      ${checks(["استخدمت 3 كلمات على الأقل من الدرس", "الفعل المتصرف كان تاني حاجة في الجملة", `طبّقت قاعدة الدرس: ${esc(les.rule)}`, "اتكلمت من غير ما أقرا"])}
+      <button type="button" class="card tile" data-go="shadow"><div class="row"><b>🔁 التكرار ورا النموذج</b>${de("Shadowing", "dim")}</div></button>
+      <button type="button" class="card tile" data-go="daily"><div class="row"><b>⏱ تسجيل الدقيقتين اليومي</b><span class="dim">اسمع تقدمك</span></div></button>`, "home");
+  };
+
+  screens.shadow = () => {
+    const les = lessonFor(level()), s = les.dialogue[shadowI % les.dialogue.length];
+    shell(`${back("speak")}<h2>التكرار ورا النموذج</h2>${chips()}<p class="dim">درس «${esc(les.title)}»، جملة ${shadowI % 4 + 1} من 4. اسمع، كرر وسجّل، وبعدين اسمع الاتنين ورا بعض.</p>
+      <div class="card center">${spk(s[0], true)}<p class="big">${de(s[0])}</p><p class="dim">${esc(s[1])}</p></div>
+      ${recorder("shadow", 30, "كرر وسجّل")}${note ? `<p class="fb no">${esc(note)}</p>` : ""}
+      ${clips.shadow && window.speechSynthesis ? `<button type="button" class="btn ghost" data-s="both">▶ النموذج وبعده صوتي</button>` : ""}
+      <button type="button" class="btn ghost" data-s="nextline">الجملة اللي بعدها</button>`, "home");
+  };
+
+  /* ---------- two-minute habit ---------- */
+  let history = null, saveError = false;
+  async function loadHistory() { try { history = await allDaily(); } catch (e) { history = []; saveError = true; } }
+  screens.daily = () => {
+    if (history === null) { loadHistory().then(() => U.view() === "daily" && U.render()); }
+    const items = history || [], todayDone = items.some(x => x.day === U.today());
+    shell(`${back("speak")}<h2>تسجيل الدقيقتين</h2><p>كل يوم اتكلم ألماني لحد دقيقتين عن يومك. بنحتفظ بآخر ${KEEP} تسجيلات على موبايلك بس.</p>
+      <div class="card">${todayDone ? `<p class="fb good">سجلت النهارده 👏</p>` : `<p class="dim">لسه مسجلتش النهارده.</p>`}${recorder("daily", 120, "ابدأ الدقيقتين")}${note ? `<p class="fb no">${esc(note)}</p>` : ""}</div>
+      ${saveError ? `<p class="fb no">المتصفح مانع حفظ التسجيلات (وضع خاص؟). تقدر تسمع التسجيل دلوقتي بس مش هيتحفظ.</p>` : ""}
+      <div class="card"><b>آخر المحاولات</b>${items.map(x => { const slot = "h" + x.id; if (!clips[slot]) setClip(slot, x.blob); return `<div class="take"><div class="row"><span dir="ltr">${esc(x.day)} · ${mmss(x.sec)}</span><button type="button" class="link danger" data-s="del:${x.id}">امسح</button></div><audio controls preload="metadata" src="${clips[slot]}"></audio></div>`; }).join("") || `<p class="dim">مفيش تسجيلات لسه.</p>`}</div>
+      <p class="dim small">التسجيلات مبتترفعش على أي سيرفر، ومش داخلة في ملف تصدير التقدم. لو مسحت بيانات المتصفح هتتمسح.</p>`, "home");
+  };
+
+  /* ---------- Goethe B2 ---------- */
+  const WRITE = [
+    { t1: ["Forumsbeitrag: Arbeiten im Schichtdienst", ["Äußern Sie Ihre Meinung zum Schichtdienst.", "Nennen Sie Gründe, warum viele Berufe Schichtdienst brauchen.", "Nennen Sie andere Arbeitszeitmodelle.", "Nennen Sie Vorteile dieser Modelle."],
+      "Meiner Meinung nach ist der Schichtdienst anstrengend, aber in vielen Berufen notwendig. Kranke Menschen brauchen auch in der Nacht Hilfe. Deshalb müssen Krankenhäuser, die Polizei und die Feuerwehr rund um die Uhr arbeiten. Für die Beschäftigten hat das allerdings Folgen: Viele schlafen schlecht und sehen ihre Familie seltener.\n\nEs gibt jedoch andere Modelle. Man kann zum Beispiel feste Dienstpläne einführen, die lange im Voraus bekannt sind. Eine weitere Möglichkeit ist die Teilzeit. Außerdem wünschen sich manche Menschen nur Frühdienste, während andere lieber nachts arbeiten.\n\nDer Vorteil solcher Modelle besteht darin, dass man sein Privatleben besser planen kann. Wer selbst mitentscheiden darf, ist oft zufriedener und bleibt länger im Beruf. Davon profitieren auch die Patientinnen und Patienten, weil ausgeruhtes Personal aufmerksamer arbeitet.\n\nZusammenfassend lässt sich sagen, dass wir den Schichtdienst nicht abschaffen können. Wir sollten ihn aber so organisieren, dass die Gesundheit der Beschäftigten geschützt wird. Dafür braucht man vor allem genug Personal."],
+      t2: ["Nachricht an die Stationsleitung, Frau Berger: Sie können nächste Woche einen Dienst nicht übernehmen.", ["Erklären Sie Ihre Situation.", "Bitten Sie um Verständnis.", "Machen Sie einen Vorschlag.", "Zeigen Sie Verständnis für die Lage auf der Station."],
+      "Sehr geehrte Frau Berger,\n\nleider kann ich meinen Frühdienst am nächsten Dienstag nicht übernehmen. An diesem Vormittag habe ich meine mündliche Prüfung, deren Termin ich erst gestern bekommen habe.\n\nIch bitte Sie um Verständnis, denn die Prüfung ist für meine Anerkennung sehr wichtig. Ich habe bereits mit meinem Kollegen Herrn Yilmaz gesprochen. Er kann meinen Dienst übernehmen, und ich arbeite dafür am Samstag für ihn. Selbstverständlich informiere ich auch das Team über die Änderung.\n\nMir ist bewusst, dass die Station zurzeit wenig Personal hat. Deshalb wollte ich Ihnen so früh wie möglich Bescheid geben. Sind Sie mit diesem Tausch einverstanden?\n\nMit freundlichen Grüßen\nKarim Adel"] },
+    { t1: ["Forumsbeitrag: Lernen mit dem Handy", ["Äußern Sie Ihre Meinung zu Lern-Apps.", "Nennen Sie Gründe, warum sie so beliebt sind.", "Nennen Sie andere Möglichkeiten, eine Sprache zu lernen.", "Nennen Sie Vorteile dieser Möglichkeiten."],
+      "In letzter Zeit lernen immer mehr Menschen Sprachen mit dem Handy. Ich finde Lern-Apps sehr nützlich, aber sie allein reichen meiner Meinung nach nicht aus.\n\nDie Programme sind beliebt, weil man überall und jederzeit üben kann. Viele sind außerdem kostenlos oder günstig. Kurze Übungen passen gut in den Alltag, zum Beispiel in die Pause oder in die Busfahrt.\n\nTrotzdem gibt es andere gute Möglichkeiten. Man kann einen Sprachkurs besuchen, sich mit einem Tandempartner treffen oder Filme in der fremden Sprache ansehen.\n\nDer große Vorteil eines Kurses ist, dass eine Lehrkraft die Fehler erklärt. Im Gespräch mit einem Tandempartner lernt man, spontan zu reagieren, was mit einer App kaum möglich ist. Filme helfen dabei, die Aussprache und typische Redewendungen kennenzulernen.\n\nZum Schluss möchte ich sagen, dass die beste Lösung eine Mischung ist. Die App eignet sich für die Wörter, aber sprechen lernt man vor allem mit Menschen. Deshalb würde ich allen empfehlen, beides zu verbinden."],
+      t2: ["Nachricht an Ihren Vorgesetzten, Herrn Wolf: Sie möchten an einer Fortbildung teilnehmen.", ["Beschreiben Sie die Fortbildung.", "Begründen Sie Ihr Interesse.", "Bitten Sie um Erlaubnis.", "Schlagen Sie eine Lösung für die Arbeit in dieser Zeit vor."],
+      "Sehr geehrter Herr Wolf,\n\nim Mai findet eine zweitägige Fortbildung zum Thema Wundversorgung statt. Dort lernt man neue Methoden und übt sie auch praktisch.\n\nIch interessiere mich sehr dafür, weil wir auf unserer Station viele Patienten mit chronischen Wunden betreuen. Die neuen Kenntnisse könnte ich anschließend an das Team weitergeben, zum Beispiel in einer kurzen Besprechung.\n\nWürden Sie mir erlauben, an diesen zwei Tagen teilzunehmen? Frau Schulz hat mir angeboten, meine Dienste zu übernehmen. Im Juni würde ich dafür zwei Dienste von ihr übernehmen.\n\nIch würde mich sehr über Ihre Zustimmung freuen. Vielen Dank im Voraus.\n\nMit freundlichen Grüßen\nNour Hassan"] }
+  ];
+  const TALK = [
+    { a: ["Gesund leben im Beruf", ["Beschreiben Sie mehrere Bereiche, zum Beispiel Schlaf, Ernährung, Bewegung.", "Beschreiben Sie einen Bereich genauer.", "Nennen Sie Vor- und Nachteile und bewerten Sie diese."],
+      "Ich möchte heute über das Thema „Gesund leben im Beruf“ sprechen. Zuerst nenne ich drei Bereiche, danach spreche ich genauer über den Schlaf, und am Ende sage ich meine Meinung.\n\nZu einem gesunden Leben gehören Schlaf, Ernährung und Bewegung. Gerade wer im Schichtdienst arbeitet, hat mit allen drei Bereichen Schwierigkeiten.\n\nBesonders wichtig ist meiner Ansicht nach der Schlaf. Nach einer Nachtschicht sollte das Zimmer dunkel und ruhig sein. Außerdem hilft es, immer ähnliche Rituale zu haben.\n\nDer Vorteil ist, dass man sich besser konzentrieren kann und weniger Fehler macht. Ein Nachteil ist, dass man manchmal auf Treffen mit Freunden verzichten muss. Trotzdem lohnt es sich, weil die Gesundheit wichtiger ist.\n\nZusammenfassend kann man sagen, dass schon kleine Gewohnheiten viel bewirken. Vielen Dank für Ihre Aufmerksamkeit."],
+      b: ["Sollen Handys am Arbeitsplatz verboten werden?", ["Ablenkung oder Hilfe?", "Erreichbarkeit für die Familie", "Datenschutz", "Gibt es Kompromisse?"],
+      ["Ich bin gegen ein komplettes Verbot, weil das Handy im Notfall wichtig sein kann.", "Da stimme ich dir nur teilweise zu. Im Patientenzimmer lenkt es stark ab.", "Du hast recht. Wir könnten aber vereinbaren, dass man es nur in der Pause benutzt.", "Zusammenfassend bin ich für klare Regeln, aber gegen ein Verbot."]] },
+    { a: ["Weiterbildung im Beruf", ["Beschreiben Sie mehrere Möglichkeiten.", "Beschreiben Sie eine Möglichkeit genauer.", "Nennen Sie Vor- und Nachteile und bewerten Sie diese."],
+      "Mein Thema ist die Weiterbildung im Beruf. Zuerst stelle ich verschiedene Möglichkeiten vor, dann beschreibe ich eine davon genauer.\n\nMan kann Seminare besuchen, online lernen oder von erfahrenen Kolleginnen und Kollegen lernen.\n\nIch möchte genauer auf das Online-Lernen eingehen. Dabei sieht man Videos und löst Aufgaben, wann es einem passt.\n\nDer Vorteil ist die Flexibilität, und man spart Fahrtkosten. Ein Nachteil besteht darin, dass man viel Disziplin braucht und Fragen nicht sofort stellen kann. Ich halte das Online-Lernen dennoch für sinnvoll, wenn man es mit praktischen Übungen verbindet.\n\nDamit bin ich am Ende meines Vortrags. Haben Sie noch Fragen?"],
+      b: ["Sollte jeder ein Jahr im Ausland arbeiten?", ["Sprache und Kultur", "Kosten", "Familie und Freunde", "Chancen im Beruf"],
+      ["Ich finde, ein Jahr im Ausland ist eine große Chance, weil man die Sprache schnell lernt.", "Das mag sein, aber nicht jeder kann seine Familie so lange verlassen.", "Das verstehe ich. Deshalb sollte es freiwillig sein und gut unterstützt werden.", "Am Ende sind wir uns einig: empfehlen ja, verpflichten nein."]] }
+  ];
+  const REDEMITTEL = ["Ich möchte heute über … sprechen.", "Meiner Meinung nach …", "Ein Vorteil ist, dass …", "Da bin ich anderer Meinung.", "Du hast recht, aber …", "Zusammenfassend kann man sagen, dass …"];
+  const OFFICIAL = "https://www.goethe.de/ins/de/de/prf/prf/gzb2/ue9.html";
+  const para = s => `<div class="de block model" dir="ltr">${esc(s).replace(/\n/g, "<br>")}</div>`;
+  const points = a => `<ul dir="ltr" class="pts">${a.map(x => `<li>${esc(x)}</li>`).join("")}</ul>`;
+  let setI = 0;
+  const setTabs = () => `<div class="tabs">${[0, 1].map(i => `<button type="button" class="chip ${setI === i ? "on" : ""}" data-s="set:${i}">نموذج ${i + 1}</button>`).join("")}</div>`;
+
+  screens.goethe = () => shell(`${back("home")}<h2>تحضير Goethe B2</h2>
+    <p>تدريب على قسمي الكتابة والمحادثة بنفس تقسيم الامتحان. المهام والإجابات النموذجية من تأليف التطبيق، مش من معهد Goethe.</p>
+    <div class="card"><b>شكل الورقة</b><div class="row"><span>${de("Schreiben")} (جزئين)</span><span>75 دقيقة</span></div><p class="dim small">${de("Teil 1")}: مشاركة في منتدى، 150 كلمة على الأقل. ${de("Teil 2")}: رسالة في سياق الشغل، 100 كلمة على الأقل.</p><div class="row"><span>${de("Sprechen")} (جزئين)</span><span>حوالي 15 دقيقة</span></div><p class="dim small">${de("Teil 1")}: عرض حوالي 4 دقايق. ${de("Teil 2")}: مناقشة حوالي 5 دقايق. وقبلهم 15 دقيقة تحضير. النجاح في كل قسم من 60 من 100.</p></div>
+    <button type="button" class="card tile" data-go="gwrite"><b>✍️ Schreiben</b></button><button type="button" class="card tile" data-go="gtalk"><b>🗣 Sprechen</b></button>
+    <a class="card tile" href="${OFFICIAL}" target="_blank" rel="noopener"><b>📄 نماذج الامتحان الرسمية من Goethe</b><br><span class="dim">محتاجة نت. راجعها كمان عشان أي تغيير في النظام.</span></a>`, "home");
+
+  screens.gwrite = () => {
+    const w = WRITE[setI];
+    shell(`${back("goethe")}<h2>${de("Schreiben")}</h2>${setTabs()}
+      ${[["t1", "Teil 1", 150], ["t2", "Teil 2", 100]].map(([k, name, n]) => `<div class="card"><b>${de(name)} · على الأقل ${n} كلمة</b><p class="de block" dir="ltr">${esc(w[k][0])}</p>${points(w[k][1])}<button type="button" class="btn" data-s="gw:${k}:${n}">اكتب وصحّح</button><details><summary>إجابة نموذجية (بعد ما تكتب)</summary>${para(w[k][2])}</details></div>`).join("")}`, "home");
+  };
+  screens.gtalk = () => {
+    const t = TALK[setI];
+    shell(`${back("goethe")}<h2>${de("Sprechen")}</h2>${setTabs()}
+      <div class="card"><b>${de("Teil 1")} · عرض (حوالي 4 دقايق)</b><p class="de block" dir="ltr">${esc(t.a[0])}</p>${points(t.a[1])}${recorder("t1", 270, "سجّل العرض")}<details><summary>نموذج مختصر</summary>${spk(t.a[2])}${para(t.a[2])}<p class="dim small">النموذج أقصر من 4 دقايق. زود أمثلة من عندك.</p></details></div>
+      <div class="card"><b>${de("Teil 2")} · مناقشة (حوالي 5 دقايق)</b><p class="de block" dir="ltr">${esc(t.b[0])}</p>${points(t.b[1])}<p class="dim small">الأحسن تعملها مع زميل. لوحدك: قول رأيك، رد على الرأي التاني، ولخص.</p>${recorder("t2", 330, "سجّل المناقشة")}<details><summary>مثال على الحوار</summary>${t.b[2].map((x, i) => `<div class="line">${spk(x)}<div><small class="dim">${i % 2 ? "ب" : "أ"}</small> ${de(x, "block")}</div></div>`).join("")}</details></div>
+      ${note ? `<p class="fb no">${esc(note)}</p>` : ""}
+      <div class="card"><b>تعبيرات مفيدة</b>${REDEMITTEL.map(x => `<div class="word">${spk(x)}${de(x)}</div>`).join("")}</div>
+      ${checks(["عملت مقدمة وخاتمة", "غطيت كل النقط المطلوبة", "استخدمت روابط زي weil و obwohl و außerdem", "الفعل كان في مكانه الصح", "في المناقشة رديت على رأي الطرف التاني"])}`, "home");
+  };
+
+  /* ---------- events ---------- */
+  $app.addEventListener("click", async e => {
+    const el = e.target.closest("button"); if (!el) return;
+    const d = el.dataset;
+    if (d.lv) { window.dpLeave(); lv = d.lv; shadowI = 0; return U.render(); }
+    if (d.rec) {
+      const slot = d.rec, page = U.view();
+      return record(slot, +d.max, async (blob, sec) => {
+        setClip(slot, blob);
+        if (slot === "daily") {
+          try { await addDaily({ id: Date.now(), day: U.today(), sec, blob }); history = await allDaily(); delete clips.daily; saveError = false; }
+          catch (err) { saveError = true; }
+          U.addXP(5);
+        }
+        if (U.view() === page) U.render();
+      });
+    }
+    if (!d.s) return;
+    const [cmd, a, b] = d.s.split(":");
+    if (cmd === "other") { window.dpLeave(); promptShift++; U.render(); }
+    if (cmd === "nextline") { window.dpLeave(); shadowI++; U.render(); }
+    if (cmd === "set") { window.dpLeave(); setI = +a; U.render(); }
+    if (cmd === "del") { if (!confirm("تمسح التسجيل ده؟")) return; try { await tx("readwrite", s => s.delete(+a)); history = await allDaily(); } catch (err) { saveError = true; } U.render(); }
+    if (cmd === "both") {
+      const les = lessonFor(level()), s = les.dialogue[shadowI % les.dialogue.length][0];
+      U.speak(s, () => { const au = document.getElementById("au-shadow"); if (au) au.play().catch(() => {}); });
+    }
+    if (cmd === "gw") { const w = WRITE[setI][a]; U.write({ prompt: w[0] + " " + w[1].join(" "), min: +b, ltr: true }); }
+  });
+  window.DP_GOETHE = { WRITE, TALK, REDEMITTEL, PROMPTS };
+})();
+
+/* ---------- install on the phone ---------- */
+(function () {
+  let deferred = null;
+  const standalone = matchMedia("(display-mode: standalone)").matches || navigator.standalone;
+  const ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  addEventListener("beforeinstallprompt", e => { e.preventDefault(); deferred = e; paint(); });
+  addEventListener("appinstalled", () => { deferred = null; paint(); });
+  function paint() {
+    const box = document.getElementById("inst"); if (!box) return;
+    if (standalone || !(deferred || ios)) { box.hidden = true; return; }
+    box.hidden = false;
+    box.className = "card hero";
+    box.innerHTML = `<div class="row"><b>ثبّت التطبيق على موبايلك</b><span class="dim small">يفتح زي أي أبليكيشن</span></div>` +
+      (deferred ? `<button type="button" class="btn" data-act="install">تثبيت DeutschPath</button>`
+        : `<p class="dim small">من زرار المشاركة في سفاري: «إضافة إلى الشاشة الرئيسية».</p>`);
+  }
+  document.getElementById("app").addEventListener("click", e => {
+    const el = e.target.closest("button"); if (!el || el.dataset.act !== "install" || !deferred) return;
+    const p = deferred; deferred = null;
+    p.prompt(); p.userChoice.then(() => paint()).catch(() => paint());
+  });
+  new MutationObserver(paint).observe(document.getElementById("app"), { childList: true });
+  addEventListener("load", paint);
+})();
+
+</script>
+<script>addEventListener("load",function(){var b=document.getElementById("boot");if(b){b.style.opacity=0;setTimeout(function(){b.remove()},300)}});if("serviceWorker" in navigator)addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})</script>
 </body>
 </html>
