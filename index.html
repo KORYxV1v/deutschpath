@@ -81,6 +81,11 @@ li s.de{color:var(--dim);font-weight:400}li small{display:block}
 body{overflow-x:hidden}
 .word{flex-wrap:wrap}.word .ar:empty{display:none}.word .spk2{flex:none}
 .grid2 > *:last-child:nth-child(odd){grid-column:1/-1}
+.ic{display:inline-block;vertical-align:-3px;fill:currentColor;flex:none}
+.word .spk2 .spk,.line .spk2 .spk{width:34px;height:34px;min-width:34px;min-height:34px;font-size:14px;padding:0}
+.word .spk2 .spk svg,.line .spk2 .spk svg{width:16px;height:16px}
+.word{flex-wrap:nowrap}.word .ar{min-width:0}.word .de{min-width:0;overflow-wrap:anywhere}
+.word .spk2 .spk,.line .spk2 .spk{width:40px;height:40px;min-width:40px;min-height:40px}
 </style>
 </head>
 <body>
@@ -471,6 +476,51 @@ body{overflow-x:hidden}
     });
   };
 })(typeof window !== "undefined" ? window : globalThis);
+
+</script>
+<script>
+/* Inline SVG icons: the app must never depend on the phone's emoji font. */
+(function () {
+  const F = d => `<path d="${d}"/>`;
+  const S = d => `<path d="${d}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`;
+  const P = {
+    hand: F("M12 2a2 2 0 0 1 2 2v6h1V5a2 2 0 1 1 4 0v9a7 7 0 0 1-7 7h-1a7 7 0 0 1-7-7V9a2 2 0 1 1 4 0v2h1V4a2 2 0 0 1 2-2z"),
+    fire: F("M12 2c3 4 6 6.2 6 10a6 6 0 0 1-12 0c0-2.1 1-3.4 2-4.4 0 2 1 3.1 2 3.1s1-1 1-2c0-2.2-1-4 1-6.7z"),
+    bolt: F("M13 2 4 14h6l-1 8 9-12h-6z"),
+    star: F("M12 2.5l3 6.3 6.9.9-5 4.7 1.3 6.9-6.2-3.4-6.2 3.4 1.3-6.9-5-4.7 6.9-.9z"),
+    starO: S("M12 3.6l2.5 5.2 5.7.8-4.1 3.9 1 5.6-5.1-2.8-5.1 2.8 1-5.6-4.1-3.9 5.7-.8z"),
+    speaker: F("M4 9.5v5h3.5L12 18V6L7.5 9.5z") + S("M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"),
+    slow: F("M4 15a6 6 0 0 1 12 0h4v2H4z") + `<circle cx="19" cy="13.5" r="1.4"/>` + S("M7 15.5c0-2.5 2-4.5 4.5-4.5"),
+    mic: F("M12 3a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3z") + S("M7 11a5 5 0 0 0 10 0M12 16v5M9 21h6"),
+    stop: F("M6 6h12v12H6z"),
+    play: F("M8 5v14l11-7z"),
+    loop: S("M4 11a8 8 0 0 1 13.7-5.6L20 8M20 4v4h-4M20 13a8 8 0 0 1-13.7 5.6L4 16M4 20v-4h4"),
+    clock: `<circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/>` + S("M12 7v5l3.5 2"),
+    target: `<circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="5" fill="none" stroke="currentColor" stroke-width="2"/>` + F("M12 10.4a1.6 1.6 0 1 1 0 3.2 1.6 1.6 0 0 1 0-3.2z"),
+    pen: F("M3 17.2V21h3.8L18 9.8l-3.8-3.8zM20.7 7a1 1 0 0 0 0-1.4l-2.3-2.3a1 1 0 0 0-1.4 0l-1.8 1.8 3.7 3.7z"),
+    chat: F("M4 4h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H8l-4 4z"),
+    doc: F("M6 2h8l4 4v16H6z") + S("M14 2v5h4M9 12h6M9 16h6"),
+    check: F("M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z"),
+    refresh: F("M12 5V2L8 6l4 4V7a5 5 0 1 1-5 5H5a7 7 0 1 0 7-7z"),
+    up: F("M12 4l7 7h-4v9h-6v-9H5z"),
+    heart: F("M12 21s-8-5.1-8-10.3A4.7 4.7 0 0 1 12 7a4.7 4.7 0 0 1 8 3.7C20 15.9 12 21 12 21z"),
+    heartO: S("M12 20s-7-4.6-7-9.3A4.2 4.2 0 0 1 12 8a4.2 4.2 0 0 1 7 2.7C19 15.4 12 20 12 20z"),
+    x: S("M6 6l12 12M18 6L6 18"),
+    trophy: F("M7 4h10v4a5 5 0 0 1-10 0z") + S("M5 5H3v2a3 3 0 0 0 3 3M19 5h2v2a3 3 0 0 1-3 3M10 17h4M9 21h6"),
+    medal: `<circle cx="12" cy="15" r="5" fill="none" stroke="currentColor" stroke-width="2"/>` + S("M8 3l4 6M16 3l-4 6"),
+    stetho: S("M6 3v6a4 4 0 0 0 8 0V3M6 3h2M12 3h2M10 13v3a4 4 0 0 0 8 0v-2") + `<circle cx="18" cy="11" r="2" fill="none" stroke="currentColor" stroke-width="2"/>`,
+    note: F("M8 3h8v14a3 3 0 1 1-3-3V6H8z"),
+    flagDE: `<rect width="24" height="8" y="4" fill="#000"/><rect width="24" height="8" y="12" fill="#d00"/><rect width="24" height="8" y="20" fill="#ffce00"/>`,
+    thumbsup: F("M2 10h3v10H2zM7 20h9a2 2 0 0 0 2-1.6l1.4-7A2 2 0 0 0 17.4 9H14V5a2 2 0 0 0-2-2l-3 6v11z"),
+    lock: F("M6 10V8a6 6 0 0 1 12 0v2h1v12H5V10z"),
+    arrow: S("M19 12H5M11 6l-6 6 6 6"),
+    sparkle: F("M12 2l2 6 6 2-6 2-2 6-2-6-6-2 6-2z")
+  };
+  window.ico = function (n, cls) {
+    return `<svg class="ic${cls ? " " + cls : ""}" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false">${P[n] || ""}</svg>`;
+  };
+  window.ICO = P;
+})();
 
 </script>
 <script>
@@ -2898,19 +2948,20 @@ window.DP_ORIG={"leben": [{"title": "المطار والجوازات", "titleDe"
     speechSynthesis.speak(u);
   }
   if (TTS) speechSynthesis.getVoices();
-  const spk = (t, big) => TTS ? `<span class="spk2"><button type="button" class="spk ${big ? "big" : ""}" data-say="${esc(t)}" aria-label="اسمع عادي">🔊</button><button type="button" class="spk slow ${big ? "big" : ""}" data-say-slow="${esc(t)}" aria-label="اسمع بالراحة">🐢</button></span>` : "";
+  const spk = (t, big) => TTS ? `<span class="spk2"><button type="button" class="spk ${big ? "big" : ""}" data-say="${esc(t)}" aria-label="اسمع عادي">[[ico:speaker]]</button><button type="button" class="spk slow ${big ? "big" : ""}" data-say-slow="${esc(t)}" aria-label="اسمع بالراحة">[[ico:slow]]</button></span>` : "";
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const svg = h => String(h).replace(/\[\[ico:(\w+)\]\]/g, (_, n) => (window.ico ? window.ico(n) : ""));
 
   /* ---------- shell ---------- */
   let view = { name: "home" }, lid = null;
   const NAV = [["home", "الرئيسية", "M12 3l9 8h-3v9h-4v-6H10v6H6v-9H3z"], ["learn", "التعلم", "M12 3 2 8l10 5 8-4v6h2V8zm-6 8.5V16c0 1.7 2.7 3 6 3s6-1.3 6-3v-4.5l-6 3z"], ["review", "المراجعة", "M4 5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2zm3 3h10V6H7zm0 4h7v-2H7z"], ["profile", "حسابي", "M12 12a5 5 0 1 0-5-5 5 5 0 0 0 5 5zm0 2c-4.4 0-8 2.2-8 5v1h16v-1c0-2.8-3.6-5-8-5z"]];
-  const stats = () => `<div class="stats"><span class="pill gold">🔥 ${S.streak}</span><span class="pill">⚡ <b dir="ltr">${S.xp} XP</b></span><span class="pill gold">★ <b dir="ltr">${doneCount()}/${DP.lessons.length}</b></span></div>`;
+  const stats = () => `<div class="stats"><span class="pill gold">[[ico:fire]] ${S.streak}</span><span class="pill">[[ico:bolt]] <b dir="ltr">${S.xp} XP</b></span><span class="pill gold">[[ico:star]] <b dir="ltr">${doneCount()}/${DP.lessons.length}</b></span></div>`;
   function shell(html, tab) {
-    $app.innerHTML = `<div class="wrap">${tab ? stats() : ""}${html}</div>` + (tab ? `<nav>${NAV.map(([id, t, p]) => `<button type="button" data-go="${id}" class="${tab === id ? "on" : ""}" ${tab === id ? 'aria-current="page"' : ""}><svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true"><path d="${p}"/></svg>${t}</button>`).join("")}</nav>` : "");
+    $app.innerHTML = svg(`<div class="wrap">${tab ? stats() : ""}${html}</div>` + (tab ? `<nav>${NAV.map(([id, t, p]) => `<button type="button" data-go="${id}" class="${tab === id ? "on" : ""}" ${tab === id ? 'aria-current="page"' : ""}><svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true"><path d="${p}"/></svg>${t}</button>`).join("")}</nav>` : ""));
   }
   let timer = null;
   function go(name, extra) { clearInterval(timer); if (window.dpLeave) window.dpLeave(); if (TTS) speechSynthesis.cancel(); view = Object.assign({ name }, extra); render(); window.scrollTo(0, 0); }
-  const back = (to, label = "رجوع") => `<button type="button" class="link" data-go="${to}">← ${label}</button>`;
+  const back = (to, label = "رجوع") => `<button type="button" class="link" data-go="${to}">[[ico:arrow]] ${label}</button>`;
   const levelChips = (cur, act) => `<div class="chips" dir="ltr">${L.map(l => `<button type="button" class="chip" data-act="${act}" data-v="${l}" style="${cur === l ? `background:${META[l].color};border-color:${META[l].color};color:#fff` : ""}" aria-pressed="${cur === l}">${l}</button>`).join("")}</div>`;
   let level = "A1";
 
@@ -2929,28 +2980,28 @@ window.DP_ORIG={"leben": [{"title": "المطار والجوازات", "titleDe"
 
   screens.home = () => {
     const n = nextLesson(), goalXP = S.day.d === today() ? S.day.xp : 0;
-    shell(`<h2>أهلًا ${esc(me())} 👋</h2>
+    shell(`<h2>أهلًا ${esc(me())} [[ico:hand]]</h2>
     <div id="inst" hidden></div>
     <div class="card"><div class="row"><b>هدف النهارده</b><b dir="ltr">${goalXP}/${S.goal} XP</b></div><div class="bar"><i style="width:${Math.min(100, goalXP / S.goal * 100)}%"></i></div></div>
     <div class="card hero"><p class="dim">${n.level} · ${esc(n.unit.title)}</p><h3>${esc(n.title)}</h3><button type="button" class="btn" data-lesson="${n.id}">${doneCount() ? "كمّل الدرس" : "ابدأ أول درس"}</button></div>
     ${L.map(l => { const ls = DP.lessons.filter(x => x.level === l), d = ls.filter(x => S.done[x.id]).length; return `<button type="button" class="card tile" data-act="level" data-v="${l}"><div class="row"><b><span class="tag" style="background:${META[l].color}">${l}</span> ${META[l].title}</b><span class="dim">${d}/${ls.length}</span></div><div class="bar"><i style="width:${d / ls.length * 100}%;background:${META[l].color}"></i></div></button>`; }).join("")}
-    <div class="grid2"><button type="button" class="card tile" data-go="speak">🎙<b>التحدث</b><span class="dim">سؤال كل يوم</span></button>
-    <button type="button" class="card tile" data-go="goethe">🏅<b>تحضير Goethe B2</b><span class="dim">كتابة ومحادثة</span></button>
-    <button type="button" class="card tile" data-go="pflege">🩺<b>ألماني التمريض</b><span class="dim">${PFLEGE.length} موقف</span></button>
-    <button type="button" class="card tile" data-go="exam">📝<b>امتحان تجريبي</b><span class="dim">بنظام Goethe</span></button>
-    <button type="button" class="card tile" data-go="leben">🇩🇪<b>الحياة في ألمانيا</b><span class="dim">${LEBEN.length} موقف</span></button>
-    <button type="button" class="card tile" data-go="placement">🎯<b>حدد مستواك</b><span class="dim">١٢ سؤال</span></button></div>`, "home");
+    <div class="grid2"><button type="button" class="card tile" data-go="speak">[[ico:mic]]<b>التحدث</b><span class="dim">سؤال كل يوم</span></button>
+    <button type="button" class="card tile" data-go="goethe">[[ico:medal]]<b>تحضير Goethe B2</b><span class="dim">كتابة ومحادثة</span></button>
+    <button type="button" class="card tile" data-go="pflege">[[ico:stetho]]<b>ألماني التمريض</b><span class="dim">${PFLEGE.length} موقف</span></button>
+    <button type="button" class="card tile" data-go="exam">[[ico:pen]]<b>امتحان تجريبي</b><span class="dim">بنظام Goethe</span></button>
+    <button type="button" class="card tile" data-go="leben">[[ico:flagDE]]<b>الحياة في ألمانيا</b><span class="dim">${LEBEN.length} موقف</span></button>
+    <button type="button" class="card tile" data-go="placement">[[ico:target]]<b>حدد مستواك</b><span class="dim">١٢ سؤال</span></button></div>`, "home");
   };
 
   screens.learn = () => {
     const units = DP.units.filter(u => u.level === level), next = nextLesson();
     shell(`<h2>خريطة التعلم</h2>${levelChips(level, "level")}<p class="dim">${META[level].desc}</p>
     ${units.map(u => `<section class="card unit"><div class="unit-h" style="background:${META[level].color}"><small>الوحدة ${u.n} · ${de(u.titleDe)}</small><b>${esc(u.title)}</b><small>${esc(u.grammarTitle)}</small></div>
-      ${u.lessons.map((l, i) => `<button type="button" class="lesson ${S.done[l.id] ? "done" : l === next ? "next" : ""}" data-lesson="${l.id}"><i>${S.done[l.id] ? "✓" : i + 1}</i><span>${esc(l.title)}</span></button>`).join("")}</section>`).join("")}`, "learn");
+      ${u.lessons.map((l, i) => `<button type="button" class="lesson ${S.done[l.id] ? "done" : l === next ? "next" : ""}" data-lesson="${l.id}"><i>${S.done[l.id] ? "[[ico:check]]" : i + 1}</i><span>${esc(l.title)}</span></button>`).join("")}</section>`).join("")}`, "learn");
   };
 
   const sec = (n, t, en, body, open) => `<details class="card" ${open ? "open" : ""}><summary><b>${n}. ${t}</b> <small class="dim">${en}</small></summary>${body}</details>`;
-  const star = w => `<button type="button" class="star" data-star="${esc(w.de)}" aria-label="علّم الكلمة">${S.stars[w.de] ? "★" : "☆"}</button>`;
+  const star = w => `<button type="button" class="star" data-star="${esc(w.de)}" aria-label="علّم الكلمة">${S.stars[w.de] ? "[[ico:star]]" : "[[ico:starO]]"}</button>`;
   const wordRow = w => `<div class="word">${spk(w.de)}<span class="de" dir="ltr"><b>${esc(w.de)}</b>${w.plural && w.plural !== "-" ? `<small>die ${esc(w.plural)}</small>` : ""}</span>${star(w)}<span class="ar">${esc(w.ar)}</span></div>`;
   const line = ([g, a], i, who = true) => `<div class="line">${spk(g)}<div>${who ? `<small class="dim">${i % 2 ? "ب" : "أ"}</small> ` : ""}${de(g, "block")}<span class="dim">${esc(a)}</span></div></div>`;
 
@@ -2965,13 +3016,13 @@ window.DP_ORIG={"leben": [{"title": "المطار والجوازات", "titleDe"
       ${g ? `<h4>${esc(g.t)}</h4><p>${esc(g.why)}</p><p class="diff">${esc(g.ar)}</p>
       <h4>أمثلة</h4>${g.ex.map(e => `<div class="line">${spk(e[0])}<div>${de(e[0], "block")}<span class="dim">${esc(e[1])}</span></div></div>`).join("")}` : ""}
       <h4>${esc(l.unit.grammarTitle)}</h4><p>${esc(l.unit.grammar)}</p>`; })())}
-    ${sec(4, "الاستماع", "Hören", TTS ? `<p class="dim">اسمع الأول من غير ما تبص على الحوار.</p><button type="button" class="btn ghost" data-say="${esc(l.dialogue.map(d => d[0]).join(" "))}">🔊 اسمع الحوار كله</button>` : `<p>المتصفح ده مبيشغلش صوت. اقرا الحوار تحت بصوت عالي.</p>`)}
-    ${sec(5, "النطق", "Aussprache", l.words.slice(0, 4).map(w => `<div class="word">${spk(w.de)}<span class="de" dir="ltr"><b>${esc(w.de)}</b></span>${SR ? `<button type="button" class="mic" data-mic="${esc(w.de)}" aria-label="انطق">🎤</button><span class="ar dim"></span>` : ""}</div>`).join("") + `<p class="dim small">${SR ? "دوس على الميكروفون وانطق الكلمة. التقييم تقريبي." : "اسمع الكلمة وكررها بصوت عالي."}</p>`)}
+    ${sec(4, "الاستماع", "Hören", TTS ? `<p class="dim">اسمع الأول من غير ما تبص على الحوار.</p><button type="button" class="btn ghost" data-say="${esc(l.dialogue.map(d => d[0]).join(" "))}">[[ico:speaker]] اسمع الحوار كله</button>` : `<p>المتصفح ده مبيشغلش صوت. اقرا الحوار تحت بصوت عالي.</p>`)}
+    ${sec(5, "النطق", "Aussprache", l.words.slice(0, 4).map(w => `<div class="word">${spk(w.de)}<span class="de" dir="ltr"><b>${esc(w.de)}</b></span>${SR ? `<button type="button" class="mic" data-mic="${esc(w.de)}" aria-label="انطق">[[ico:mic]]</button><span class="ar dim"></span>` : ""}</div>`).join("") + `<p class="dim small">${SR ? "دوس على الميكروفون وانطق الكلمة. التقييم تقريبي." : "اسمع الكلمة وكررها بصوت عالي."}</p>`)}
     ${sec(6, "الحوار", "Dialog", l.dialogue.map((d, i) => line(d, i)).join(""))}
     ${sec(7, "القراءة", "Lesen", `<p class="de block" dir="ltr">${esc(l.dialogue.map(d => d[0]).join(" "))}</p><details class="inner"><summary>الترجمة</summary><p>${esc(l.dialogue.map(d => d[1]).join(" "))}</p></details>`)}
     ${sec(8, "الكتابة والتصحيح", "Schreiben", `<p>${esc(writingPrompt(l))}</p><textarea id="wtext" class="field" dir="ltr" rows="4" spellcheck="false" maxlength="1500" placeholder="Ich heiße …">${esc(lid === l.id ? wtext : "")}</textarea><div class="keys" dir="ltr">${["ä", "ö", "ü", "ß"].map(c => `<button type="button" data-key="${c}">${c}</button>`).join("")}</div><button type="button" class="btn" data-act="lcorrect" data-v="${l.id}">صحّح كتابتي</button>${lid === l.id && wres ? result(wres, wtext) : ""}
   <p class="dim small">المصحح بيكشف الأخطاء الشائعة (ترتيب الفعل، التصريف، الحالة، الأداة، الأوملاوت، حروف الأسماء). مش ضمان إن الجملة سليمة 100%.</p>`, lid === l.id && wres ? 1 : 0)}
-    ${sec(9, "جرّب الكلام", "Sprechen", `<p>موقف بسيط تكتب فيه دورك، والطرف التاني بيرد. تصحيح فوري لكل جملة.</p><button type="button" class="btn ghost" data-act="lchat" data-v="${l.id}">🗣 ابدأ المحادثة</button>`)}
+    ${sec(9, "جرّب الكلام", "Sprechen", `<p>موقف بسيط تكتب فيه دورك، والطرف التاني بيرد. تصحيح فوري لكل جملة.</p><button type="button" class="btn ghost" data-act="lchat" data-v="${l.id}">[[ico:chat]] ابدأ المحادثة</button>`)}
     ${sec(10, "أهم النقط", "Zusammenfassung", `<ul><li>${esc(l.rule)}</li><li>${esc(l.unit.grammarTitle)}</li>${l.words.slice(0, 4).map(w => `<li>${de(w.de)} = ${esc(w.ar)}</li>`).join("")}</ul>`)}
     <div class="sticky"><button type="button" class="btn" data-act="quiz" data-v="${l.id}">ابدأ اختبار الدرس</button></div>`);
   };
@@ -3001,7 +3052,7 @@ window.DP_ORIG={"leben": [{"title": "المطار والجوازات", "titleDe"
     }
     const ready = it.kind === "choose" ? Q.sel !== null : it.kind === "type" ? true : it.kind === "build" ? Q.built.length > 0 : Q.matched.length === it.pairs.length;
     const res = Q.results[Q.i];
-    shell(`<div class="qtop">${Q.exam ? `<b id="clock" dir="ltr">--:--</b>` : `<b class="hearts">❤ ${Q.hearts}</b>`}<div class="bar"><i style="width:${Q.i / Q.items.length * 100}%"></i></div><button type="button" class="x" data-act="quit" aria-label="خروج">✕</button></div>
+    shell(`<div class="qtop">${Q.exam ? `<b id="clock" dir="ltr">--:--</b>` : `<b class="hearts">[[ico:heart]] ${Q.hearts}</b>`}<div class="bar"><i style="width:${Q.i / Q.items.length * 100}%"></i></div><button type="button" class="x" data-act="quit" aria-label="خروج">[[ico:x]]</button></div>
       ${it.section ? `<p class="dim">${esc(it.section)} · ${Q.i + 1}/${Q.items.length}</p>` : ""}<h3>${esc(it.instruction)}</h3>${prompt}${body}
       ${Q.checked && !Q.exam ? `<div class="fb ${res.ok ? "good" : "no"}"><b>${res.ok ? esc(["أحسنت", "صح مية مية", "برافو عليك", "ممتاز"][Q.i % 4]) + (S.name ? " يا " + esc(S.name) : " يا بطل") + "!" : "مش صح، بس هتتعلمها."}</b>${res.ok ? (res.note ? `<p>${esc(res.note)}</p>` : "") : `<p>الإجابة: ${de(res.answer)}</p>${it.rule ? `<p>القاعدة: ${esc(it.rule)}</p>` : ""}`}</div>` : ""}
       <div class="sticky"><button type="button" class="btn" data-act="${Q.checked ? "next" : "check"}" ${ready || Q.checked ? "" : "disabled"}>${Q.checked ? "كمّل" : Q.exam ? "التالي" : "اتأكد"}</button></div>`);
@@ -3044,9 +3095,9 @@ window.DP_ORIG={"leben": [{"title": "المطار والجوازات", "titleDe"
     const { q, pct, dead } = view;
     let extra = "";
     if (q.placement) { const scores = L.map(l => q.results.filter((r, i) => r && r.ok && q.items[i].level === l).length); let k = scores.findIndex(s => s < 2); if (k < 0) k = 3; level = L[k]; extra = `<p class="big">ابدأ من <b>${L[k]}</b></p><p class="dim">ده تقدير سريع، مش اختبار رسمي.</p>`; }
-    if (q.exam) { const secs = [...new Set(q.items.map(i => i.section))]; extra = secs.map(s => { const idx = q.items.map((it, i) => it.section === s ? i : -1).filter(i => i >= 0), r = idx.filter(i => q.results[i]?.ok).length; return `<div class="card row"><b>${esc(s)}</b><span dir="ltr">${r}/${idx.length}</span></div>`; }).join("") + `<p class="big">${pct >= 60 ? "نجحت في التدريب 🎉" : "محتاج تدريب كمان"}</p><p class="dim">ده امتحان تدريبي مش شهادة رسمية من معهد Goethe. الغلطات اتحفظت في المراجعة.</p><button type="button" class="btn ghost" data-act="examwrite" data-v="${q.exam}">قسم الكتابة (Schreiben)</button>`; }
+    if (q.exam) { const secs = [...new Set(q.items.map(i => i.section))]; extra = secs.map(s => { const idx = q.items.map((it, i) => it.section === s ? i : -1).filter(i => i >= 0), r = idx.filter(i => q.results[i]?.ok).length; return `<div class="card row"><b>${esc(s)}</b><span dir="ltr">${r}/${idx.length}</span></div>`; }).join("") + `<p class="big">${pct >= 60 ? "نجحت في التدريب [[ico:sparkle]]" : "محتاج تدريب كمان"}</p><p class="dim">ده امتحان تدريبي مش شهادة رسمية من معهد Goethe. الغلطات اتحفظت في المراجعة.</p><button type="button" class="btn ghost" data-act="examwrite" data-v="${q.exam}">قسم الكتابة (Schreiben)</button>`; }
     const nl = q.lesson ? DP.lessons[DP.lessons.indexOf(q.lesson) + 1] : null;
-    shell(`<div class="center"><p class="trophy">${dead ? "💔" : "🏆"}</p><h2>${dead ? "القلوب خلصت" : "خلصت، " + esc(me()) + "!"}</h2>
+    shell(`<div class="center"><p class="trophy">${dead ? "[[ico:heartO]]" : "[[ico:trophy]]"}</p><h2>${dead ? "القلوب خلصت" : "خلصت، " + esc(me()) + "!"}</h2>
       <div class="grid2"><div class="card"><span class="dim">الدقة</span><b class="big">${pct}%</b></div><div class="card"><span class="dim">النقاط</span><b class="big" dir="ltr">+${dead ? 0 : q.xp + (q.lesson ? 5 : 0)} XP</b></div></div></div>${extra}
       ${dead && q.lesson ? `<button type="button" class="btn" data-act="quiz" data-v="${q.lesson.id}">حاول تاني</button>` : nl ? `<button type="button" class="btn" data-lesson="${nl.id}">الدرس اللي بعده</button>` : ""}
       <button type="button" class="btn ghost" data-go="${q.exam ? "exam" : q.mistakes ? "review" : q.lesson || q.placement ? "learn" : "home"}">رجوع</button>`);
@@ -3087,7 +3138,7 @@ window.DP_ORIG={"leben": [{"title": "المطار والجوازات", "titleDe"
       body = `<p class="dim">اختار موقف. الطرف التاني ردوده متحضرة مسبقًا، وإنت بتكتب دورك والمصحح بيراجعه.</p>${scenarios().map((s, i) => `<button type="button" class="card tile" data-act="chat" data-v="${i}"><div class="row"><b>${esc(s.title)}</b>${de(s.titleDe, "dim")}</div></button>`).join("")}`;
     } else {
       const s = scenarios()[chat.i], d = s.dialogue, turn = d[chat.pos];
-      body = `<button type="button" class="link" data-act="endchat">← موقف تاني</button><h3>${esc(s.title)}</h3>
+      body = `<button type="button" class="link" data-act="endchat">[[ico:arrow]] موقف تاني</button><h3>${esc(s.title)}</h3>
         ${chat.log.map(m => m.me ? `<div class="msg me" dir="ltr">${esc(m.me)}</div>${m.fix}` : `<div class="msg">${spk(m.de)} ${de(m.de, "block")}<small class="dim">${esc(m.ar)}</small></div>`).join("")}
         ${turn ? `<div class="card"><b>دورك:</b> قول بالألماني «${esc(turn[2])}»</div><textarea id="reply" class="field" dir="ltr" rows="2" spellcheck="false" maxlength="400"></textarea><div class="keys" dir="ltr">${["ä", "ö", "ü", "ß"].map(c => `<button type="button" data-key="${c}">${c}</button>`).join("")}</div><button type="button" class="btn" data-act="reply">ابعت</button><button type="button" class="btn ghost" data-act="hint">مش عارف، وريني الجملة</button>` : `<div class="fb good"><b>خلصت المحادثة، برافو ${esc(me())}!</b></div>`}`;
     }
@@ -3109,7 +3160,7 @@ window.DP_ORIG={"leben": [{"title": "المطار والجوازات", "titleDe"
   function advance() { const d = scenarios()[chat.i].dialogue; while (d[chat.pos] && d[chat.pos][0] !== "Du") { chat.log.push({ de: d[chat.pos][1], ar: d[chat.pos][2] }); chat.pos++; } }
   function reply(text) {
     const turn = scenarios()[chat.i].dialogue[chat.pos], r = DP.correct(text), same = DP.fold(text) === DP.fold(turn[1]);
-    const fix = `<div class="fb ${r.issues.length ? "no" : "good"}">${same ? "<b>مطابق للرد النموذجي 👌</b>" : r.issues.length ? `<ul>${issueList(r)}</ul>` : "<b>ملقيتش أخطاء شائعة.</b>"}${same ? "" : `<p>رد نموذجي: ${de(turn[1])}</p>`}</div>`;
+    const fix = `<div class="fb ${r.issues.length ? "no" : "good"}">${same ? "<b>مطابق للرد النموذجي [[ico:check]]</b>" : r.issues.length ? `<ul>${issueList(r)}</ul>` : "<b>ملقيتش أخطاء شائعة.</b>"}${same ? "" : `<p>رد نموذجي: ${de(turn[1])}</p>`}</div>`;
     chat.log.push({ me: text, fix }); chat.pos++; advance(); addXP(2); render();
     window.scrollTo(0, document.body.scrollHeight);
   }
@@ -3130,7 +3181,7 @@ window.DP_ORIG={"leben": [{"title": "المطار والجوازات", "titleDe"
     shell(`<h2>المراجعة</h2>
       <div class="card"><b>غلطاتي (${m})</b><p class="dim">كل سؤال غلطت فيه، ولما تجاوبه صح بيتشال.</p><button type="button" class="btn" data-act="mistakes" ${m ? "" : "disabled"}>${m ? "راجع غلطاتك" : "مفيش غلطات دلوقتي"}</button></div>
       <div class="card"><b>كروت المراجعة المتباعدة (${due.length} مستنية)</b><p class="dim">من الدروس اللي خلصتها والكلمات المعلّمة.</p>${card ? "" : `<button type="button" class="btn" data-act="cards" ${due.length ? "" : "disabled"}>ابدأ</button>`}</div>${flash}
-      <div class="card"><b>كلماتي المعلّمة (${stars.length})</b>${stars.map(wordRow).join("") || `<p class="dim">دوس ☆ جنب أي كلمة.</p>`}</div>`, "review");
+      <div class="card"><b>كلماتي المعلّمة (${stars.length})</b>${stars.map(wordRow).join("") || `<p class="dim">دوس [[ico:starO]] جنب أي كلمة.</p>`}</div>`, "review");
   };
 
   /* ---------- profile ---------- */
@@ -3141,7 +3192,7 @@ window.DP_ORIG={"leben": [{"title": "المطار والجوازات", "titleDe"
       <div class="card"><label>اسمك<input id="pname" class="field" maxlength="30" value="${esc(S.name)}"></label>
       <label>الهدف اليومي<select id="goal" class="field">${[10, 20, 30, 50, 80].map(g => `<option value="${g}" ${S.goal === g ? "selected" : ""}>${g} XP</option>`).join("")}</select></label>
       ${TTS ? `<label>سرعة الصوت<select id="rate" class="field">${[[0.7, "بطيء"], [0.9, "عادي"], [1.05, "سريع"]].map(([v, t]) => `<option value="${v}" ${S.rate === v ? "selected" : ""}>${t}</option>`).join("")}</select></label>` : ""}</div>
-      <div class="card"><b>الإنجازات</b><div class="badges">${badges.map(([t, ok]) => `<span class="${ok ? "ok" : ""}">${ok ? "🏅" : "🔒"} ${t}</span>`).join("")}</div></div>
+      <div class="card"><b>الإنجازات</b><div class="badges">${badges.map(([t, ok]) => `<span class="${ok ? "ok" : ""}">${ok ? "[[ico:medal]]" : "[[ico:lock]]"} ${t}</span>`).join("")}</div></div>
       <div class="card"><b>نسخة احتياطية</b><p class="dim">تقدمك محفوظ على الجهاز ده بس. صدّره لو هتغير موبايلك أو هتمسح بيانات المتصفح.</p>
       <button type="button" class="btn ghost" data-act="export">تصدير التقدم</button><label class="btn ghost filebtn">استيراد تقدم<input type="file" id="import" accept=".json,application/json"></label>
       <div id="inst2" hidden></div>
@@ -3172,7 +3223,7 @@ window.DP_ORIG={"leben": [{"title": "المطار والجوازات", "titleDe"
     if (d.saySlow !== undefined) return speak(d.saySlow, null, 0.55);
     if (d.go) { card = null; return go(d.go); }
     if (d.lesson) return go("lesson", { lesson: lessonById(d.lesson) });
-    if (d.star) { if (S.stars[d.star]) delete S.stars[d.star]; else S.stars[d.star] = 1; save(); el.textContent = S.stars[d.star] ? "★" : "☆"; return; }
+    if (d.star) { if (S.stars[d.star]) delete S.stars[d.star]; else S.stars[d.star] = 1; save(); el.innerHTML = svg(S.stars[d.star] ? "[[ico:star]]" : "[[ico:starO]]"); return; }
     if (d.mic) return listen(el, d.mic);
     if (d.key) { const f = $app.querySelector("#typed,#reply,#wtext"); if (f && !f.disabled) { const a = f.selectionStart; f.setRangeText(d.key, a, f.selectionEnd, "end"); f.focus(); if (f.id === "typed") Q.typed = f.value; if (f.id === "wtext") wtext = f.value; } return; }
     if (d.opt !== undefined) { Q.sel = +d.opt; return render(); }
@@ -3225,7 +3276,7 @@ window.DP_ORIG={"leben": [{"title": "المطار والجوازات", "titleDe"
     const out = btn.parentElement.querySelector(".ar");
     try {
       const r = new SR(); r.lang = "de-DE"; r.maxAlternatives = 3; out.textContent = "بسمعك…";
-      r.onresult = ev => { const heard = [...ev.results[0]].map(a => a.transcript); const bare = s => DP.fold(s).replace(/^(der|die|das) /, ""); out.textContent = heard.some(h => bare(h) === bare(target)) ? "نطقك واضح 👍" : `سمعت: ${heard[0]}. جرب تاني.`; };
+      r.onresult = ev => { const heard = [...ev.results[0]].map(a => a.transcript); const bare = s => DP.fold(s).replace(/^(der|die|das) /, ""); out.textContent = heard.some(h => bare(h) === bare(target)) ? "نطقك واضح [[ico:thumbsup]]" : `سمعت: ${heard[0]}. جرب تاني.`; };
       r.onerror = () => { out.textContent = "التسجيل مش متاح هنا، كرر ورا الصوت."; };
       r.onend = () => { if (out.textContent === "بسمعك…") out.textContent = "ما سمعتكش، جرب تاني."; };
       r.start();
@@ -3237,6 +3288,7 @@ window.DP_ORIG={"leben": [{"title": "المطار والجوازات", "titleDe"
   view = { name: S.welcomed ? "home" : "welcome" };
   render();
 })();
+
 
 </script>
 <script>
@@ -3290,7 +3342,7 @@ window.DP_ORIG={"leben": [{"title": "المطار والجوازات", "titleDe"
 
   const recorder = (slot, max, label = "سجّل") => !CAN
     ? `<p class="fb no">المتصفح ده مبيسجلش صوت. سجّل بتطبيق التسجيل في موبايلك واسمع نفسك.</p>`
-    : `<div class="recbox"><button type="button" class="btn ${active && active.slot === slot ? "rec" : ""}" data-rec="${slot}" data-max="${max}" ${active && active.slot !== slot ? "disabled" : ""}>${active && active.slot === slot ? `⏹ وقف التسجيل <span id="rectime" dir="ltr">0:00</span>` : `🎙 ${clips[slot] ? "سجّل تاني" : label}`}</button>${clips[slot] ? `<audio controls src="${clips[slot]}" id="au-${slot}"></audio>` : ""}</div>`;
+    : `<div class="recbox"><button type="button" class="btn ${active && active.slot === slot ? "rec" : ""}" data-rec="${slot}" data-max="${max}" ${active && active.slot !== slot ? "disabled" : ""}>${active && active.slot === slot ? `[[ico:stop]] وقف التسجيل <span id="rectime" dir="ltr">0:00</span>` : `[[ico:mic]] ${clips[slot] ? "سجّل تاني" : label}`}</button>${clips[slot] ? `<audio controls src="${clips[slot]}" id="au-${slot}"></audio>` : ""}</div>`;
   const checks = list => `<div class="card"><b>اسمع نفسك وعلّم</b>${list.map(t => `<label class="check"><input type="checkbox"> <span>${t}</span></label>`).join("")}<p class="dim small">دي مراجعة ذاتية. التطبيق مبيقيّمش صوتك.</p></div>`;
 
   /* ---------- daily speaking prompt ---------- */
@@ -3312,10 +3364,10 @@ window.DP_ORIG={"leben": [{"title": "المطار والجوازات", "titleDe"
       <div class="card hero"><p class="dim">سؤال النهارده</p><p class="big">${de(p[0])} ${spk(p[0])}</p><p class="center">${esc(p[1])}</p>
       <p class="dim">استخدم كلمات من درس «${esc(les.title)}»: ${les.words.slice(0, 5).map(w => de(w.de)).join(" · ")}</p>
       ${recorder("prompt", 180)}${note ? `<p class="fb no">${esc(note)}</p>` : ""}
-      <button type="button" class="link" data-s="other">سؤال تاني ↻</button></div>
+      <button type="button" class="link" data-s="other">سؤال تاني [[ico:refresh]]</button></div>
       ${checks(["استخدمت 3 كلمات على الأقل من الدرس", "الفعل المتصرف كان تاني حاجة في الجملة", `طبّقت قاعدة الدرس: ${esc(les.rule)}`, "اتكلمت من غير ما أقرا"])}
-      <button type="button" class="card tile" data-go="shadow"><div class="row"><b>🔁 التكرار ورا النموذج</b>${de("Shadowing", "dim")}</div></button>
-      <button type="button" class="card tile" data-go="daily"><div class="row"><b>⏱ تسجيل الدقيقتين اليومي</b><span class="dim">اسمع تقدمك</span></div></button>`, "home");
+      <button type="button" class="card tile" data-go="shadow"><div class="row"><b>[[ico:loop]] التكرار ورا النموذج</b>${de("Shadowing", "dim")}</div></button>
+      <button type="button" class="card tile" data-go="daily"><div class="row"><b>[[ico:clock]] تسجيل الدقيقتين اليومي</b><span class="dim">اسمع تقدمك</span></div></button>`, "home");
   };
 
   screens.shadow = () => {
@@ -3323,7 +3375,7 @@ window.DP_ORIG={"leben": [{"title": "المطار والجوازات", "titleDe"
     shell(`${back("speak")}<h2>التكرار ورا النموذج</h2>${chips()}<p class="dim">درس «${esc(les.title)}»، جملة ${shadowI % 4 + 1} من 4. اسمع، كرر وسجّل، وبعدين اسمع الاتنين ورا بعض.</p>
       <div class="card center">${spk(s[0], true)}<p class="big">${de(s[0])}</p><p class="dim">${esc(s[1])}</p></div>
       ${recorder("shadow", 30, "كرر وسجّل")}${note ? `<p class="fb no">${esc(note)}</p>` : ""}
-      ${clips.shadow && window.speechSynthesis ? `<button type="button" class="btn ghost" data-s="both">▶ النموذج وبعده صوتي</button>` : ""}
+      ${clips.shadow && window.speechSynthesis ? `<button type="button" class="btn ghost" data-s="both">[[ico:play]] النموذج وبعده صوتي</button>` : ""}
       <button type="button" class="btn ghost" data-s="nextline">الجملة اللي بعدها</button>`, "home");
   };
 
@@ -3334,7 +3386,7 @@ window.DP_ORIG={"leben": [{"title": "المطار والجوازات", "titleDe"
     if (history === null) { loadHistory().then(() => U.view() === "daily" && U.render()); }
     const items = history || [], todayDone = items.some(x => x.day === U.today());
     shell(`${back("speak")}<h2>تسجيل الدقيقتين</h2><p>كل يوم اتكلم ألماني لحد دقيقتين عن يومك. بنحتفظ بآخر ${KEEP} تسجيلات على موبايلك بس.</p>
-      <div class="card">${todayDone ? `<p class="fb good">سجلت النهارده 👏</p>` : `<p class="dim">لسه مسجلتش النهارده.</p>`}${recorder("daily", 120, "ابدأ الدقيقتين")}${note ? `<p class="fb no">${esc(note)}</p>` : ""}</div>
+      <div class="card">${todayDone ? `<p class="fb good">سجلت النهارده [[ico:check]]</p>` : `<p class="dim">لسه مسجلتش النهارده.</p>`}${recorder("daily", 120, "ابدأ الدقيقتين")}${note ? `<p class="fb no">${esc(note)}</p>` : ""}</div>
       ${saveError ? `<p class="fb no">المتصفح مانع حفظ التسجيلات (وضع خاص؟). تقدر تسمع التسجيل دلوقتي بس مش هيتحفظ.</p>` : ""}
       <div class="card"><b>آخر المحاولات</b>${items.map(x => { const slot = "h" + x.id; if (!clips[slot]) setClip(slot, x.blob); return `<div class="take"><div class="row"><span dir="ltr">${esc(x.day)} · ${mmss(x.sec)}</span><button type="button" class="link danger" data-s="del:${x.id}">امسح</button></div><audio controls preload="metadata" src="${clips[slot]}"></audio></div>`; }).join("") || `<p class="dim">مفيش تسجيلات لسه.</p>`}</div>
       <p class="dim small">التسجيلات مبتترفعش على أي سيرفر، ومش داخلة في ملف تصدير التقدم. لو مسحت بيانات المتصفح هتتمسح.</p>`, "home");
@@ -3371,8 +3423,8 @@ window.DP_ORIG={"leben": [{"title": "المطار والجوازات", "titleDe"
   screens.goethe = () => shell(`${back("home")}<h2>تحضير Goethe B2</h2>
     <p>تدريب على قسمي الكتابة والمحادثة بنفس تقسيم الامتحان. المهام والإجابات النموذجية من تأليف التطبيق، مش من معهد Goethe.</p>
     <div class="card"><b>شكل الورقة</b><div class="row"><span>${de("Schreiben")} (جزئين)</span><span>75 دقيقة</span></div><p class="dim small">${de("Teil 1")}: مشاركة في منتدى، 150 كلمة على الأقل. ${de("Teil 2")}: رسالة في سياق الشغل، 100 كلمة على الأقل.</p><div class="row"><span>${de("Sprechen")} (جزئين)</span><span>حوالي 15 دقيقة</span></div><p class="dim small">${de("Teil 1")}: عرض حوالي 4 دقايق. ${de("Teil 2")}: مناقشة حوالي 5 دقايق. وقبلهم 15 دقيقة تحضير. النجاح في كل قسم من 60 من 100.</p></div>
-    <button type="button" class="card tile" data-go="gwrite"><b>✍️ Schreiben</b></button><button type="button" class="card tile" data-go="gtalk"><b>🗣 Sprechen</b></button>
-    <a class="card tile" href="${OFFICIAL}" target="_blank" rel="noopener"><b>📄 نماذج الامتحان الرسمية من Goethe</b><br><span class="dim">محتاجة نت. راجعها كمان عشان أي تغيير في النظام.</span></a>`, "home");
+    <button type="button" class="card tile" data-go="gwrite"><b>[[ico:pen]] Schreiben</b></button><button type="button" class="card tile" data-go="gtalk"><b>[[ico:chat]] Sprechen</b></button>
+    <a class="card tile" href="${OFFICIAL}" target="_blank" rel="noopener"><b>[[ico:doc]] نماذج الامتحان الرسمية من Goethe</b><br><span class="dim">محتاجة نت. راجعها كمان عشان أي تغيير في النظام.</span></a>`, "home");
 
   screens.gwrite = () => {
     const w = WRITE[setI];
@@ -3434,15 +3486,15 @@ window.DP_ORIG={"leben": [{"title": "المطار والجوازات", "titleDe"
     if (box2) {
       box2.hidden = !!standalone;
       box2.className = "card";
-      box2.innerHTML = `<b>تثبيت التطبيق</b>` + (deferred ? `<button type="button" class="btn" data-act="install">تثبيت DeutschPath</button>`
-        : `<p class="dim small">${ios ? "سفاري: زرار المشاركة ⬆️ ثم «إضافة إلى الشاشة الرئيسية»." : "من قايمة المتصفح ⋮ اختار «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية»."}</p>`);
+      box2.innerHTML = svg(`<b>تثبيت التطبيق</b>` + (deferred ? `<button type="button" class="btn" data-act="install">تثبيت DeutschPath</button>`
+        : `<p class="dim small">${ios ? "سفاري: زرار المشاركة [[ico:up]] ثم «إضافة إلى الشاشة الرئيسية»." : "من قايمة المتصفح ⋮ اختار «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية»."}</p>`));
     }
     if (standalone || !(deferred || ios)) { box.hidden = true; return; }
     box.hidden = false;
     box.className = "card hero";
-    box.innerHTML = `<div class="row"><b>ثبّت التطبيق على موبايلك</b><span class="dim small">يفتح زي أي أبليكيشن</span></div>` +
+    box.innerHTML = svg(`<div class="row"><b>ثبّت التطبيق على موبايلك</b><span class="dim small">يفتح زي أي أبليكيشن</span></div>` +
       (deferred ? `<button type="button" class="btn" data-act="install">تثبيت DeutschPath</button>`
-        : `<p class="dim small">من زرار المشاركة في سفاري: «إضافة إلى الشاشة الرئيسية».</p>`);
+        : `<p class="dim small">من زرار المشاركة في سفاري: «إضافة إلى الشاشة الرئيسية».</p>`));
   }
   document.getElementById("app").addEventListener("click", e => {
     const el = e.target.closest("button"); if (!el || el.dataset.act !== "install" || !deferred) return;
@@ -3452,6 +3504,7 @@ window.DP_ORIG={"leben": [{"title": "المطار والجوازات", "titleDe"
   new MutationObserver(paint).observe(document.getElementById("app"), { childList: true });
   addEventListener("load", paint);
 })();
+
 
 </script>
 <script>addEventListener("load",function(){var b=document.getElementById("boot");if(b){b.style.opacity=0;setTimeout(function(){b.remove()},300)}});if("serviceWorker" in navigator)addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})</script>
