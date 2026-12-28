@@ -121,5 +121,18 @@ DP.addWords([
   ["b2-u9-l2", "die Aufstiegschance/n=فرصة الترقي;die Work-Life-Balance/-=التوازن بين الشغل والحياة;die Flexibilität/-=المرونة;~familienfreundlich=مناسب للعيلة"],
   ["b2-u9-l4", "die Vergütung/en=المقابل المادي;die Zusatzleistung/en=المزايا الإضافية;der Urlaubsanspruch/-=حق الأجازة;~tariflich=حسب التعريفة;die Probezeit/en=فترة الاختبار"],
   ["b2-u10-l1", "die Überschrift/en=العنوان;der Absatz/Absätze=الفقرة;+markieren=يعلّم;+erschließen=يستنتج المعنى;~thematisch=موضوعي"],
-  ["b2-u10-l3", "die Argumentation/en=بناء الحجة;der Übergang/Übergänge=الانتقال;~stringent=متسق"]
+  ["b2-u10-l3", "die Argumentation/en=بناء الحجة;der Übergang/Übergänge=الانتقال;~stringent=متسق"],
+["a2-u7-l5", "der Aufenthaltstitel/-=تصريح الإقامة;die Meldebescheinigung/en=شهادة التسجيل;die Aufenthaltserlaubnis/se=إذن الإقامة;das Amt/Ämter=المصلحة"],
+  ["a2-u7-l2", "der Einschreibebrief/e=خطاب مسجل;das Päckchen/-=باكيت صغير;die Sendungsnummer/n=رقم الشحنة;+nachsenden=يعيد الإرسال;~portofrei=بدون رسوم بريد"],
+  ["a2-u7-l1", "die Kontonummer/n=رقم الحساب;die Bankleitzahl/en=كود البنك;der Kontoauszug/Kontoauszüge=كشف الحساب;+überweisen=يحوّل;der Dauerauftrag/Daueraufträge=أمر دفع دائم"],
+  ["b1-u9-l2", "die Mängelanzeige/n=إخطار بالعيب;die Nachfrist/en=مهلة إضافية;der Rücktritt/-=الانسحاب;+erstatten=يرد المبلغ;~angemessen=مناسب"],
+  ["b1-u9-l3", "der Schadenersatz/-=التعويض عن الضرر;die Haftung/-=المسؤولية القانونية;+haften=يكون مسؤولًا;~fahrlässig=بإهمال"],
+  ["b2-u2-l2", "die Bilanz/en=الميزانية;der Verlust/e=الخسارة;die Investition/en=الاستثمار;+erwirtschaften=يحقق;~rentabel=مربح"],
+  ["b2-u2-l4", "die Lohnsteuer/-=ضريبة المرتب;der Sozialabgaben=الاشتراكات الاجتماعية;die Beitragsbemessung/-=احتساب الاشتراك;+abführen=يسدد;~brutto=إجمالي"],
+  ["b2-u3-l2", "die Vorschrift/en=اللائحة;+klagen=يرفع قضية;das Urteil/e=الحكم;~rechtskräftig=نهائي"],
+  ["b2-u3-l4", "die Schlagzeile/n=العنوان الرئيسي;der Kommentar/e=التعليق;die Meinungsfreiheit/-=حرية الرأي;+verbreiten=ينشر;~einseitig=من جانب واحد"],
+  ["b2-u5-l2", "der Fragebogen/Fragebögen=الاستبيان;die Skala/Skalen=المقياس;~quantitativ=كمي;~qualitativ=كيفي"],
+  ["b2-u6-l2", "die Windkraft/-=طاقة الرياح;die Leitung/en=الشبكة/الخط;der Speicher/-=المخزن;+einspeisen=يغذي الشبكة;~dezentral=لامركزي"],
+  ["b2-u9-l3", "die Schwachstelle/n=نقطة الضعف;+umgehen=يتجنب;+sich rechtfertigen=يبرر نفسه;~selbstkritisch=ناقد لنفسه"],
+  ["b2-u10-l2", "die Schlüsselinformation/en=المعلومة الأساسية;+heraushören=يستشف بالسمع;die Intonation/-=نغمة الصوت;~beiläufig=عرضًا"]
 ]);
