@@ -113,7 +113,7 @@
 
   const sec = (n, t, en, body, open) => `<details class="card" ${open ? "open" : ""}><summary><b>${n}. ${t}</b> <small class="dim">${en}</small></summary>${body}</details>`;
   const star = w => `<button type="button" class="star" data-star="${esc(w.de)}" aria-label="علّم الكلمة">${S.stars[w.de] ? "[[ico:star]]" : "[[ico:starO]]"}</button>`;
-  const wordRow = w => `<div class="word">${spk(w.de)}<span class="de" dir="ltr"><b>${esc(w.de)}</b>${w.plural && w.plural !== "-" ? `<small>die ${esc(w.plural)}</small>` : ""}</span>${star(w)}<span class="ar">${esc(w.ar)}</span></div>`;
+  const wordRow = w => `<div class="word">${spk(w.de)}<span class="de${w.de.length > 14 ? " long" : ""}" dir="ltr" lang="de"><b>${esc(w.de)}</b>${w.plural && w.plural !== "-" ? `<small>die ${esc(w.plural)}</small>` : ""}</span>${star(w)}<span class="ar">${esc(w.ar)}</span></div>`;
   const line = ([g, a], i, who = true) => `<div class="line">${spk(g)}<div>${who ? `<small class="dim">${i % 2 ? "ب" : "أ"}</small> ` : ""}${de(g, "block")}<span class="dim">${esc(a)}</span></div></div>`;
 
   screens.srs = () => {

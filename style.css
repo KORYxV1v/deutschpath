@@ -67,5 +67,5 @@ body{overflow-x:hidden}
 .ic{display:inline-block;vertical-align:-3px;fill:currentColor;flex:none}
 .word .spk2 .spk,.line .spk2 .spk{width:34px;height:34px;min-width:34px;min-height:34px;font-size:14px;padding:0}
 .word .spk2 .spk svg,.line .spk2 .spk svg{width:16px;height:16px}
-.word{flex-wrap:nowrap}.word .ar{min-width:0}.word .de{min-width:0;overflow-wrap:anywhere}
+.word{flex-wrap:nowrap}.word .ar{min-width:0}.word .de{min-width:0;overflow-wrap:break-word;hyphens:auto;-webkit-hyphens:auto}.word .de.long b{font-size:15px;letter-spacing:-.2px}.word .de.long small{font-size:11px}
 .word .spk2 .spk,.line .spk2 .spk{width:40px;height:40px;min-width:40px;min-height:40px}
